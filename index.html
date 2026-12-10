@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน — สภานักเรียน</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Sarabun", "Noto Sans Thai", "Tahoma", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+      color: #fff;
+      padding: 18px 20px 14px;
+      box-shadow: 0 4px 16px rgba(30, 58, 138, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .db-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .db-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+
+    .db-dot.fallback {
+      background: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .nav-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #eff6ff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Zone Banner inside Inspection Form */
+    .zone-info-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zone-info-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Checklist items */
+    .checklist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .check-row {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .check-row-text {
+      flex: 1 1 260px;
+    }
+
+    .check-row-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .check-row-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .rating-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rate-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rate-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .rate-btn.active-good {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .rate-btn.active-fair {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #fff;
+    }
+
+    .rate-btn.active-poor {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .score-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      margin-bottom: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-success { background: var(--success-soft); color: #166534; }
+    .badge-warning { background: var(--warning-soft); color: #92400e; }
+    .badge-danger { background: var(--danger-soft); color: #991b1b; }
+    .badge-primary { background: var(--primary-soft); color: #1e40af; }
+    .badge-muted { background: #e2e8f0; color: #475569; }
+    .badge-purple { background: var(--purple-soft); color: #5b21b6; }
+
+    /* Zone Cards Grid */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .zone-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .zone-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .zone-code {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .zone-title {
+      margin: 6px 0 4px;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .zone-meta-list {
+      font-size: 0.87rem;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Photo upload preview */
+    .photo-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .photo-thumb-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Today Progress Chips */
+    .today-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .today-chip {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .today-chip:hover {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .today-chip.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .no-print, .btn, .nav-wrap { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .tab-panel { display: none !important; }
+      #panel-history { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .print-only { display: block; margin-bottom: 16px; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 14px 14px 10px; }
+      .brand h1 { font-size: 1.02rem; }
+      .card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📋</div>
+        <div>
+          <h1 id="header-school-title">ระบบตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน</h1>
+          <p id="header-council-subtitle">คณะกรรมการสภานักเรียน • บันทึกและจัดเก็บฐานข้อมูลในเครื่องอัตโนมัติ</p>
+        </div>
+      </div>
+      <div class="db-pill" id="db-status-pill" title="สถานะการจัดเก็บฐานข้อมูลในเบราว์เซอร์">
+        <span class="db-dot" id="db-status-dot"></span>
+        <span id="db-status-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
+      </div>
+    </div>
+
+    <nav class="nav-wrap" aria-label="เมนูหลัก">
+      <button class="tab-btn active" data-tab="inspect">📝 บันทึกตรวจเวรพื้นที่</button>
+      <button class="tab-btn" data-tab="zones">🗺️ เขตรับผิดชอบนักเรียน</button>
+      <button class="tab-btn" data-tab="history">📊 ประวัติ &amp; สรุปผล</button>
+      <button class="tab-btn" data-tab="database">💾 ฐานข้อมูล &amp; ตั้งค่า</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: INSPECT ==================== -->
+    <section id="panel-inspect" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📅 ความคืบหน้าการตรวจเวรวันนี้ (<span id="today-label-th"></span>)</h2>
+          <span class="badge badge-primary" id="today-progress-badge">0 / 0 เขต</span>
+        </div>
+        <div id="today-zones-grid" class="today-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="inspect-form-heading">📝 แบบบันทึกการตรวจเวรพื้นที่</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset-inspect-form">ล้างฟอร์ม</button>
+        </div>
+
+        <form id="inspection-form">
+          <input type="hidden" id="editing-inspection-id" value="" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inspect-date">วันที่ตรวจ *</label>
+              <input type="date" id="inspect-date" required />
+            </div>
+            <div class="form-group">
+              <label for="inspect-shift">รอบเวรที่ตรวจ *</label>
+              <select id="inspect-shift" required>
+                <option value="เวรเช้า (ก่อนเข้าแถว)">เวรเช้า (ก่อนเข้าแถว)</option>
+                <option value="เวรกลางวัน (หลังพักเที่ยง)">เวรกลางวัน (หลังพักเที่ยง)</option>
+                <option value="เวรเย็น (หลังเลิกเรียน)">เวรเย็น (หลังเลิกเรียน)</option>
+                <option value="ตรวจพิเศษ / กิจกรรม">ตรวจพิเศษ / กิจกรรม</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inspect-inspector">ชื่อกรรมการสภานักเรียนผู้ตรวจ *</label>
+              <input type="text" id="inspect-inspector" placeholder="เช่น นายกิตติภพ ใจดี (ม.5/1)" required />
+            </div>
+            <div class="form-group">
+              <label for="inspect-zone-select">เลือกพื้นที่เขตรับผิดชอบ *</label>
+              <select id="inspect-zone-select" required></select>
+            </div>
+          </div>
+
+          <div id="selected-zone-banner" class="zone-info-box" style="display:none;"></div>
+
+          <div class="form-group">
+            <label>รายการประเมินความเรียบร้อยของพื้นที่</label>
+            <div id="checklist-container" class="checklist-list"></div>
+          </div>
+
+          <div class="score-summary-bar">
+            <div>
+              <strong>ผลประเมินรวม:</strong>
+              <span id="live-score-text" style="font-size:1.1rem; font-weight:800; margin-left:6px;">0 / 0 คะแนน (0%)</span>
+            </div>
+            <span id="live-status-badge" class="badge badge-muted">รอประเมิน</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inspect-student-present">การมาปฏิบัติหน้าที่ของนักเรียนเวร</label>
+              <select id="inspect-student-present">
+                <option value="มาครบทุกคน">มาครบทุกคน</option>
+                <option value="มาบางส่วน">มาบางส่วน</option>
+                <option value="ไม่พบนักเรียนเวรในพื้นที่">ไม่พบนักเรียนเวรในพื้นที่</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inspect-photos">แนบรูปภาพหลักฐาน (เลือกได้หลายรูป)</label>
+              <input type="file" id="inspect-photos" accept="image/*" multiple />
+            </div>
+          </div>
+
+          <div id="photo-preview-container" class="photo-preview-grid"></div>
+
+          <div class="form-group" style="margin-top:12px;">
+            <label for="inspect-notes">หมายเหตุ / จุดที่ต้องแก้ไขเพิ่มเติม</label>
+            <textarea id="inspect-notes" placeholder="ระบุรายละเอียดเพิ่มเติม เช่น พบขยะบริเวณหลังอาคาร, ลืมปิดพัดลมห้อง 203, ชมเชยห้อง ม.2/1 ทำความสะอาดดีมาก ฯลฯ"></textarea>
+          </div>
+
+          <div class="btn-group" style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary" id="btn-submit-inspection">💾 บันทึกผลการตรวจลงฐานข้อมูล</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ZONES ==================== -->
+    <section id="panel-zones" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗺️ ฐานข้อมูลพื้นที่เขตรับผิดชอบของนักเรียน</h2>
+          <button type="button" class="btn btn-primary" id="btn-open-add-zone">➕ เพิ่มเขตรับผิดชอบใหม่</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="zone-search">ค้นหาเขตพื้นที่ / ห้องเรียน / นักเรียนผู้รับผิดชอบ</label>
+            <input type="text" id="zone-search" placeholder="พิมพ์คำค้นหา เช่น อาคาร 1, ม.2/1, โรงอาหาร..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="zone-filter-level">กรองตามระดับชั้น</label>
+            <select id="zone-filter-level">
+              <option value="">ทั้งหมดทุกระดับชั้น</option>
+              <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+              <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+              <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
+              <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
+              <option value="ม.5">มัธยมศึกษาปีที่ 5</option>
+              <option value="ม.6">มัธยมศึกษาปีที่ 6</option>
+              <option value="อื่นๆ">อื่นๆ / กลุ่มกิจกรรม</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="zones-grid" class="zones-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HISTORY & ANALYTICS ==================== -->
+    <section id="panel-history" class="tab-panel">
+      <div class="print-only">
+        <h2 style="margin:0;">รายงานสรุปผลการตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน</h2>
+        <p style="margin:4px 0 0; color:#475569;" id="print-subtitle">คณะกรรมการสภานักเรียน</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">เขตรับผิดชอบทั้งหมด</div>
+            <div class="stat-value" id="stat-total-zones">0</div>
+            <div class="stat-sub">เขตพื้นที่ในระบบ</div>
+          </div>
+          <div class="stat-icon" style="background:var(--primary-soft); color:var(--primary);">🗺️</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">บันทึกการตรวจทั้งหมด</div>
+            <div class="stat-value" id="stat-total-inspections">0</div>
+            <div class="stat-sub">รายการในฐานข้อมูล</div>
+          </div>
+          <div class="stat-icon" style="background:var(--purple-soft); color:var(--purple);">📋</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">คะแนนเฉลี่ยรวม</div>
+            <div class="stat-value" id="stat-avg-score">0%</div>
+            <div class="stat-sub" id="stat-pass-rate">ผ่านเกณฑ์ดี 0%</div>
+          </div>
+          <div class="stat-icon" style="background:var(--success-soft); color:var(--success);">🏆</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">เขตที่ต้องติดตามปรับปรุง</div>
+            <div class="stat-value" id="stat-need-fix">0</div>
+            <div class="stat-sub">รายการที่ได้คะแนนต่ำกว่า 60%</div>
+          </div>
+          <div class="stat-icon" style="background:var(--danger-soft); color:var(--danger);">⚠️</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏅 สรุปอันดับคะแนนเฉลี่ยรายเขตรับผิดชอบ</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th>รหัส/ชื่อเขตพื้นที่</th>
+                <th>ห้อง/กลุ่มผู้รับผิดชอบ</th>
+                <th>จำนวนครั้งที่ตรวจ</th>
+                <th>คะแนนเฉลี่ย</th>
+                <th>ผลประเมินล่าสุด</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📜 ประวัติการตรวจเวรพื้นที่ทั้งหมด</h2>
+          <div class="btn-group no-print">
+            <button type="button" class="btn btn-success btn-sm" id="btn-export-csv">📥 ส่งออก Excel (CSV)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-print-report">🖨️ พิมพ์ / บันทึก PDF</button>
+          </div>
+        </div>
+
+        <div class="form-grid no-print" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-history-date">กรองตามวันที่</label>
+            <input type="date" id="filter-history-date" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-history-zone">กรองตามเขตพื้นที่</label>
+            <select id="filter-history-zone">
+              <option value="">ทุกเขตพื้นที่</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-history-status">กรองตามผลประเมิน</label>
+            <select id="filter-history-status">
+              <option value="">ทุกสถานะ</option>
+              <option value="ดีเยี่ยม">ดีเยี่ยม (80% ขึ้นไป)</option>
+              <option value="พอใช้">พอใช้ (50% - 79%)</option>
+              <option value="ต้องปรับปรุง">ต้องปรับปรุง (ต่ำกว่า 50%)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" id="btn-clear-history-filters">แสดงทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่ / รอบเวร</th>
+                <th>เขตพื้นที่ &amp; ผู้รับผิดชอบ</th>
+                <th>ผู้ตรวจ (สภาฯ)</th>
+                <th>คะแนน</th>
+                <th>หมายเหตุ / รูปภาพ</th>
+                <th class="no-print">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DATABASE & SETTINGS ==================== -->
+    <section id="panel-database" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏫 ตั้งค่าข้อมูลโรงเรียนและหัวข้อการตรวจ</h2>
+        </div>
+        <form id="settings-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="setting-school-name">ชื่อหัวข้อ / ชื่อโรงเรียน</label>
+              <input type="text" id="setting-school-name" placeholder="เช่น ระบบตรวจเวรพื้นที่ — โรงเรียน..." />
+            </div>
+            <div class="form-group">
+              <label for="setting-council-name">หน่วยงานผู้ดูแล</label>
+              <input type="text" id="setting-council-name" placeholder="เช่น คณะกรรมการสภานักเรียน ปีการศึกษา 2569" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>หัวข้อรายการตรวจเวร (แก้ไข เพิ่ม หรือลบได้)</label>
+            <div id="settings-checklist-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-add-checklist-item">➕ เพิ่มหัวข้อการตรวจ</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💾 จัดการฐานข้อมูล (สำรอง / กู้คืน / ส่งต่อข้อมูล)</h2>
+        </div>
+        <p style="margin-top:0; color:var(--text-muted); font-size:0.93rem;">
+          ข้อมูลทั้งหมดจะถูกจัดเก็บไว้ใน <strong>ฐานข้อมูล IndexedDB ของเบราว์เซอร์</strong> บนเครื่องนี้โดยอัตโนมัติ (ปิดหน้าเว็บหรือเปิดใหม่ข้อมูลไม่หาย)
+          หากต้องการส่งต่อฐานข้อมูลให้กรรมการสภานักเรียนคนอื่น หรือย้ายไปเปิดบนเครื่องอื่น สามารถกด <strong>ส่งออกไฟล์สำรอง (.json)</strong> แล้วนำไปนำเข้าที่เครื่องปลายทางได้ทันที
+        </p>
+
+        <div class="stats-grid" style="margin-top:14px;">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">ชนิดฐานข้อมูลที่ใช้งาน</div>
+              <div class="stat-value" style="font-size:1.15rem;" id="db-engine-name">IndexedDB</div>
+              <div class="stat-sub" id="db-storage-estimate">กำลังคำนวณพื้นที่...</div>
+            </div>
+            <div class="stat-icon" style="background:var(--primary-soft); color:var(--primary);">🗄️</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">จำนวนข้อมูลในฐานข้อมูล</div>
+              <div class="stat-value" style="font-size:1.15rem;" id="db-record-counts">0 เขต / 0 ตรวจ</div>
+              <div class="stat-sub">พร้อมรูปภาพแนบทั้งหมด</div>
+            </div>
+            <div class="stat-icon" style="background:var(--success-soft); color:var(--success);">📦</div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btn-export-json">📤 ส่งออกฐานข้อมูลทั้งหมด (.json)</button>
+          <label class="btn btn-outline" for="input-import-json" style="margin:0; cursor:pointer;">
+            📥 นำเข้าฐานข้อมูล (.json)
+          </label>
+          <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="btn btn-outline" id="btn-restore-sample">🔄 โหลดข้อมูลตัวอย่างเริ่มต้น</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-all-db">🗑️ ล้างประวัติการตรวจทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: ADD / EDIT ZONE ==================== -->
+  <div class="modal-backdrop" id="zone-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="zone-modal-title">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="zone-modal-title">เพิ่มเขตรับผิดชอบนักเรียน</h3>
+        <button type="button" class="modal-close" id="btn-close-zone-modal" aria-label="ปิด">✕</button>
+      </div>
+      <form id="zone-form">
+        <input type="hidden" id="zone-id" value="" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="zone-code">รหัสเขต *</label>
+            <input type="text" id="zone-code" placeholder="เช่น A1, B2" required />
+          </div>
+          <div class="form-group">
+            <label for="zone-level">ระดับชั้น *</label>
+            <select id="zone-level" required>
+              <option value="ม.1">ม.1</option>
+              <option value="ม.2">ม.2</option>
+              <option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option>
+              <option value="ม.5">ม.5</option>
+              <option value="ม.6">ม.6</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="zone-name">ชื่อพื้นที่เขตรับผิดชอบ *</label>
+          <input type="text" id="zone-name" placeholder="เช่น ลานหน้าเสาธงและทางเดินอาคาร 1" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="zone-class-group">ห้องเรียน / กลุ่มผู้รับผิดชอบ *</label>
+            <input type="text" id="zone-class-group" placeholder="เช่น ม.1/1" required />
+          </div>
+          <div class="form-group">
+            <label for="zone-leader">หัวหน้าเวร / ตัวแทนนักเรียน</label>
+            <input type="text" id="zone-leader" placeholder="เช่น ด.ช.ธนกร สมบูรณ์ (หัวหน้าห้อง)" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="zone-building">บริเวณ / อาคาร</label>
+            <input type="text" id="zone-building" placeholder="เช่น อาคารเรียน 1 ชั้นล่าง" />
+          </div>
+          <div class="form-group">
+            <label for="zone-council-pic">กรรมการสภานักเรียนที่ดูแลเขต</label>
+            <input type="text" id="zone-council-pic" placeholder="เช่น ฝ่ายสถานที่และสิ่งแวดล้อม" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="zone-details">ขอบเขตหน้าที่ความรับผิดชอบ</label>
+          <textarea id="zone-details" placeholder="เช่น กวาดลานหน้าเสาธง เก็บขยะรอบแปลงดอกไม้ เทถังขยะจุดที่ 1-2"></textarea>
+        </div>
+        <div class="btn-group" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" id="btn-cancel-zone-modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลเขตพื้นที่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSPECTION DETAIL ==================== -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="detail-modal-title">รายละเอียดผลการตรวจเวร</h3>
+        <button type="button" class="modal-close" id="btn-close-detail-modal" aria-label="ปิด">✕</button>
+      </div>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Default Data & Constants
+      // ============================================================
+      const DB_NAME = 'StudentCouncilAreaDB';
+      const DB_VERSION = 1;
+      const FALLBACK_LS_KEY = 'StudentCouncilAreaDB_Fallback_v1';
+
+      const DEFAULT_CHECKLIST = [
+        { id: 'c1', title: 'ความสะอาดพื้นและทางเดิน', desc: 'ไม่มีขยะ เศษใบไม้ หรือคราบสกปรกตกค้าง' },
+        { id: 'c2', title: 'ถังขยะและการคัดแยกขยะ', desc: 'ถังขยะไม่ล้น มีถุงรองรับ และแยกขยะถูกต้อง' },
+        { id: 'c3', title: 'ความเป็นระเบียบเรียบร้อย', desc: 'โต๊ะ เก้าอี้ อุปกรณ์ทำความสะอาดจัดเก็บเข้าที่' },
+        { id: 'c4', title: 'ความปลอดภัยและการประหยัดพลังงาน', desc: 'ปิดไฟ พัดลม แอร์ ก๊อกน้ำ และประตูหน้าต่างเรียบร้อย' },
+        { id: 'c5', title: 'การปฏิบัติหน้าที่ของนักเรียนเวร', desc: 'นักเรียนผู้รับผิดชอบมาปฏิบัติหน้าที่ตรงเวลาและตั้งใจ' }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        key: 'appSettings',
+        schoolName: 'ระบบตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน',
+        councilName: 'คณะกรรมการสภานักเรียน • บันทึกและจัดเก็บฐานข้อมูลในเครื่องอัตโนมัติ',
+        lastInspector: '',
+        checklistItems: DEFAULT_CHECKLIST
+      };
+
+      const SAMPLE_ZONES = [
+        {
+          id: 'zone-a1',
+          code: 'A1',
+          level: 'ม.1',
+          name: 'ลานหน้าเสาธงและทางเดินอาคาร 1',
+          classGroup: 'ม.1/1',
+          leader: 'ด.ญ.กัญญารัตน์ สุขใจ',
+          building: 'อาคาร 1 ชั้นล่าง',
+          councilPic: 'ฝ่ายสถานที่ (พี่ม.5)',
+          details: 'กวาดลานคอนกรีตหน้าเสาธง เก็บเศษขยะรอบแปลงต้นไม้ และเช็กถังขยะหน้าอาคาร'
+        },
+        {
+          id: 'zone-a2',
+          code: 'A2',
+          level: 'ม.2',
+          name: 'โรงอาหารและจุดคัดแยกขยะกลาง',
+          classGroup: 'ม.2/2',
+          leader: 'ด.ช.ธนภัทร วงศ์ดี',
+          building: 'อาคารโรงอาหาร',
+          councilPic: 'ฝ่ายสิ่งแวดล้อม',
+          details: 'เก็บเศษอาหารบนโต๊ะ จัดเรียงเก้าอี้โรงอาหาร ตรวจจุดแยกขยะเศษอาหารและขวดพลาสติก'
+        },
+        {
+          id: 'zone-b1',
+          code: 'B1',
+          level: 'ม.3',
+          name: 'อาคารเรียน 2 ชั้น 1-2 และหน้าห้องน้ำ',
+          classGroup: 'ม.3/1',
+          leader: 'ด.ญ.ณัฐนิชา พรมมา',
+          building: 'อาคารเรียน 2',
+          councilPic: 'ฝ่ายสารวัตรนักเรียน',
+          details: 'กวาดระเบียงทางเดิน ตรวจปิดก๊อกน้ำ ปิดไฟและพัดลมบริเวณโถงบันได'
+        },
+        {
+          id: 'zone-b2',
+          code: 'B2',
+          level: 'ม.4',
+          name: 'สนามกีฬาเอนกประสงค์และอัฒจันทร์',
+          classGroup: 'ม.4/1',
+          leader: 'นายปิยะพงษ์ ศรีสุข',
+          building: 'โซนสนามกีฬา',
+          councilPic: 'ฝ่ายกีฬาและนันทนาการ',
+          details: 'เก็บขวดน้ำและขยะบริเวณอัฒจันทร์ ตรวจความเรียบร้อยห้องเก็บอุปกรณ์กีฬา'
+        },
+        {
+          id: 'zone-c1',
+          code: 'C1',
+          level: 'ม.5',
+          name: 'สวนหย่อมและศาลาพักผ่อนนักเรียน',
+          classGroup: 'ม.5/2',
+          leader: 'นางสาวพิมพ์ชนก แก้วใส',
+          building: 'สวนด้านข้างห้องสมุด',
+          councilPic: 'ฝ่ายสิ่งแวดล้อม',
+          details: 'เก็บใบไม้แห้งในสนามหญ้า กวาดพื้นศาลาพักผ่อน 5 หลัง และจัดโต๊ะม้าหิน'
+        },
+        {
+          id: 'zone-c2',
+          code: 'C2',
+          level: 'ม.6',
+          name: 'ลานประตูหน้าโรงเรียนและทางเท้า',
+          classGroup: 'ม.6/1',
+          leader: 'นายอภิสิทธิ์ มีชัย',
+          building: 'ประตูทางเข้าหลัก',
+          councilPic: 'ฝ่ายประชาสัมพันธ์และสถานที่',
+          details: 'ดูแลความสะอาดทางเท้าด้านหน้า ป้ายประชาสัมพันธ์ และจุดจอดรถรับ-ส่ง'
+        }
+      ];
+
+      // ============================================================
+      // 2. Database Layer (IndexedDB with LocalStorage Fallback)
+      // ============================================================
+      const DB = {
+        idb: null,
+        usingFallback: false,
+
+        async init() {
+          if (!('indexedDB' in window)) {
+            this.usingFallback = true;
+            return;
+          }
+          try {
+            this.idb = await new Promise((resolve, reject) => {
+              const req = indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('zones')) {
+                  db.createObjectStore('zones', { keyPath: 'id' });
+                }
+                if (!db.objectStoreNames.contains('inspections')) {
+                  const store = db.createObjectStore('inspections', { keyPath: 'id' });
+                  store.createIndex('date', 'date', { unique: false });
+                  store.createIndex('zoneId', 'zoneId', { unique: false });
+                }
+                if (!db.objectStoreNames.contains('settings')) {
+                  db.createObjectStore('settings', { keyPath: 'key' });
+                }
+              };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => reject(req.error);
+            });
+          } catch (err) {
+            console.warn('IndexedDB unavailable, falling back to localStorage:', err);
+            this.usingFallback = true;
+          }
+        },
+
+        _getFallbackData() {
+          try {
+            const raw = localStorage.getItem(FALLBACK_LS_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch (_) {}
+          return { zones: [], inspections: [], settings: [] };
+        },
+
+        _saveFallbackData(data) {
+          localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(data));
+        },
+
+        async getAll(storeName) {
+          if (this.usingFallback) {
+            return [...(this._getFallbackData()[storeName] || [])];
+          }
+          return new Promise((resolve, reject) => {
+            const tx = this.idb.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async put(storeName, item) {
+          if (this.usingFallback) {
+            const data = this._getFallbackData();
+            const list = data[storeName] || [];
+            const keyField = storeName === 'settings' ? 'key' : 'id';
+            const idx = list.findIndex((x) => x[keyField] === item[keyField]);
+            if (idx >= 0) list[idx] = item;
+            else list.push(item);
+            data[storeName] = list;
+            this._saveFallbackData(data);
+            return item;
+          }
+          return new Promise((resolve, reject) => {
+            const tx = this.idb.transaction(storeName, 'readwrite');
+            const req = tx.objectStore(storeName).put(item);
+            req.onsuccess = () => resolve(item);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async delete(storeName, key) {
+          if (this.usingFallback) {
+            const data = this._getFallbackData();
+            const keyField = storeName === 'settings' ? 'key' : 'id';
+            data[storeName] = (data[storeName] || []).filter((x) => x[keyField] !== key);
+            this._saveFallbackData(data);
+            return;
+          }
+          return new Promise((resolve, reject) => {
+            const tx = this.idb.transaction(storeName, 'readwrite');
+            const req = tx.objectStore(storeName).delete(key);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async clearStore(storeName) {
+          if (this.usingFallback) {
+            const data = this._getFallbackData();
+            data[storeName] = [];
+            this._saveFallbackData(data);
+            return;
+          }
+          return new Promise((resolve, reject) => {
+            const tx = this.idb.transaction(storeName, 'readwrite');
+            const req = tx.objectStore(storeName).clear();
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        }
+      };
+
+      // ============================================================
+      // 3. Application State
+      // ============================================================
+      const state = {
+        zones: [],
+        inspections: [],
+        settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        currentScores: {}, // { checklistId: 2 | 1 | 0 }
+        pendingPhotos: []  // [{ name, dataUrl }]
+      };
+
+      // ============================================================
+      // 4. Utilities
+      // ============================================================
+      function uid(prefix) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return `${prefix}-${window.crypto.randomUUID().slice(0, 8)}`;
+        }
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatThaiDate(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return isoDate;
+        return d.toLocaleDateString('th-TH', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+      }
+
+      function getScoreStatus(percent) {
+        if (percent >= 80) return { label: 'ดีเยี่ยม', cls: 'badge-success' };
+        if (percent >= 50) return { label: 'พอใช้', cls: 'badge-warning' };
+        return { label: 'ต้องปรับปรุง', cls: 'badge-danger' };
+      }
+
+      function showToast(message, type = '') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s';
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      function compressImageFile(file, maxSize = 1024, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSize || height > maxSize) {
+                if (width > height) {
+                  height = Math.round((height * maxSize) / width);
+                  width = maxSize;
+                } else {
+                  width = Math.round((width * maxSize) / height);
+                  height = maxSize;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve({
+                name: file.name,
+                dataUrl: canvas.toDataURL('image/jpeg', quality)
+              });
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ============================================================
+      // 5. Data Loading & Seeding
+      // ============================================================
+      async function loadAllData() {
+        const [zones, inspections, settingsRows] = await Promise.all([
+          DB.getAll('zones'),
+          DB.getAll('inspections'),
+          DB.getAll('settings')
+        ]);
+
+        const savedSettings = settingsRows.find((s) => s.key === 'appSettings');
+        if (savedSettings) {
+          state.settings = {
+            ...DEFAULT_SETTINGS,
+            ...savedSettings,
+            checklistItems: Array.isArray(savedSettings.checklistItems) && savedSettings.checklistItems.length
+              ? savedSettings.checklistItems
+              : DEFAULT_CHECKLIST
+          };
+        } else {
+          await DB.put('settings', DEFAULT_SETTINGS);
+          state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        }
+
+        const seededFlag = settingsRows.find((s) => s.key === 'seededSampleZones');
+        if (zones.length === 0 && !seededFlag) {
+          for (const z of SAMPLE_ZONES) {
+            await DB.put('zones', z);
+          }
+          await DB.put('settings', { key: 'seededSampleZones', value: true });
+          state.zones = [...SAMPLE_ZONES];
+        } else {
+          state.zones = zones;
+        }
+
+        state.zones.sort((a, b) => (a.code || '').localeCompare(b.code || '', 'th'));
+        state.inspections = inspections.sort((a, b) => {
+          const d = (b.date || '').localeCompare(a.date || '');
+          return d !== 0 ? d : (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }
+
+      // ============================================================
+      // 6. Render Functions
+      // ============================================================
+      function updateDbStatusUI() {
+        const dot = document.getElementById('db-status-dot');
+        const text = document.getElementById('db-status-text');
+        const engineName = document.getElementById('db-engine-name');
+        const countEl = document.getElementById('db-record-counts');
+
+        if (DB.usingFallback) {
+          dot.classList.add('fallback');
+          text.textContent = `LocalStorage (${state.zones.length} เขต / ${state.inspections.length} ตรวจ)`;
+          engineName.textContent = 'LocalStorage (โหมดสำรอง)';
+        } else {
+          dot.classList.remove('fallback');
+          text.textContent = `IndexedDB พร้อมใช้งาน (${state.zones.length} เขต / ${state.inspections.length} บันทึก)`;
+          engineName.textContent = 'IndexedDB (ฐานข้อมูลในเบราว์เซอร์)';
+        }
+
+        countEl.textContent = `${state.zones.length} เขตพื้นที่ / ${state.inspections.length} ประวัติการตรวจ`;
+
+        if (navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then((est) => {
+            const usedKB = Math.round((est.usage || 0) / 1024);
+            const quotaMB = Math.round((est.quota || 0) / (1024 * 1024));
+            document.getElementById('db-storage-estimate').textContent =
+              `ใช้งานไปประมาณ ${usedKB.toLocaleString()} KB` + (quotaMB ? ` (รองรับสูงสุด ~${quotaMB.toLocaleString()} MB)` : '');
+          }).catch(() => {
+            document.getElementById('db-storage-estimate').textContent = 'บันทึกข้อมูลถาวรในเบราว์เซอร์';
+          });
+        } else {
+          document.getElementById('db-storage-estimate').textContent = 'บันทึกข้อมูลถาวรในเบราว์เซอร์';
+        }
+      }
+
+      function renderHeaderSettings() {
+        document.getElementById('header-school-title').textContent = state.settings.schoolName || DEFAULT_SETTINGS.schoolName;
+        document.getElementById('header-council-subtitle').textContent = state.settings.councilName || DEFAULT_SETTINGS.councilName;
+        document.getElementById('print-subtitle').textContent = `${state.settings.schoolName} — ${state.settings.councilName}`;
+      }
+
+      function renderTodayProgress() {
+        const today = getTodayISO();
+        document.getElementById('today-label-th').textContent = formatThaiDate(today);
+        const grid = document.getElementById('today-zones-grid');
+
+        if (state.zones.length === 0) {
+          grid.innerHTML = '<div style="color:var(--text-muted);">ยังไม่มีข้อมูลเขตรับผิดชอบ กรุณาเพิ่มเขตพื้นที่ในแท็บ "เขตรับผิดชอบนักเรียน"</div>';
+          document.getElementById('today-progress-badge').textContent = '0 / 0 เขต';
+          return;
+        }
+
+        const todayMap = new Map();
+        for (const ins of state.inspections) {
+          if (ins.date === today) {
+            if (!todayMap.has(ins.zoneId)) todayMap.set(ins.zoneId, ins);
+          }
+        }
+
+        let doneCount = 0;
+        grid.innerHTML = state.zones.map((z) => {
+          const rec = todayMap.get(z.id);
+          if (rec) doneCount++;
+          const status = rec ? getScoreStatus(rec.percent) : null;
+          return `
+            <div class="today-chip ${rec ? 'done' : ''}" data-quick-zone="${escapeHtml(z.id)}" title="คลิกเพื่อเลือกตรวจเขตนี้">
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${escapeHtml(z.code)} • ${escapeHtml(z.classGroup)}
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${escapeHtml(z.name)}
+                </div>
+              </div>
+              <span class="badge ${rec ? status.cls : 'badge-muted'}">
+                ${rec ? `✓ ${rec.percent}%` : 'รอตรวจ'}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('today-progress-badge').textContent = `${doneCount} / ${state.zones.length} เขต`;
+      }
+
+      function renderZoneSelectors() {
+        const inspectSelect = document.getElementById('inspect-zone-select');
+        const filterSelect = document.getElementById('filter-history-zone');
+        const prevInspectVal = inspectSelect.value;
+        const prevFilterVal = filterSelect.value;
+
+        if (state.zones.length === 0) {
+          inspectSelect.innerHTML = '<option value="">-- ยังไม่มีเขตพื้นที่ กรุณาเพิ่มเขตก่อน --</option>';
+        } else {
+          inspectSelect.innerHTML = '<option value="">-- เลือกพื้นที่เขตรับผิดชอบ --</option>' +
+            state.zones.map((z) => `<option value="${escapeHtml(z.id)}">[${escapeHtml(z.code)}] ${escapeHtml(z.name)} (${escapeHtml(z.classGroup)})</option>`).join('');
+        }
+
+        filterSelect.innerHTML = '<option value="">ทุกเขตพื้นที่</option>' +
+          state.zones.map((z) => `<option value="${escapeHtml(z.id)}">[${escapeHtml(z.code)}] ${escapeHtml(z.name)}</option>`).join('');
+
+        if (prevInspectVal && state.zones.some((z) => z.id === prevInspectVal)) {
+          inspectSelect.value = prevInspectVal;
+        }
+        if (prevFilterVal && state.zones.some((z) => z.id === prevFilterVal)) {
+          filterSelect.value = prevFilterVal;
+        }
+        renderSelectedZoneBanner();
+      }
+
+      function renderSelectedZoneBanner() {
+        const zoneId = document.getElementById('inspect-zone-select').value;
+        const banner = document.getElementById('selected-zone-banner');
+        const zone = state.zones.find((z) => z.id === zoneId);
+        if (!zone) {
+          banner.style.display = 'none';
+          banner.innerHTML = '';
+          return;
+        }
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+          <div>
+            <div style="font-weight:800; font-size:0.98rem; color:#1e3a8a;">
+              [${escapeHtml(zone.code)}] ${escapeHtml(zone.name)}
+            </div>
+            <div class="zone-info-meta" style="margin-top:4px;">
+              <span>🎓 <strong>ผู้รับผิดชอบ:</strong> ${escapeHtml(zone.classGroup)} ${zone.leader ? `(${escapeHtml(zone.leader)})` : ''}</span>
+              ${zone.building ? `<span>🏢 <strong>บริเวณ:</strong> ${escapeHtml(zone.building)}</span>` : ''}
+              ${zone.councilPic ? `<span>🛡️ <strong>ผู้ดูแลเขต:</strong> ${escapeHtml(zone.councilPic)}</span>` : ''}
+            </div>
+            ${zone.details ? `<div style="font-size:0.84rem; color:#334155; margin-top:4px;">📌 <strong>ขอบเขตงาน:</strong> ${escapeHtml(zone.details)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function renderChecklistForm() {
+        const container = document.getElementById('checklist-container');
+        const items = state.settings.checklistItems || DEFAULT_CHECKLIST;
+
+        items.forEach((item) => {
+          if (state.currentScores[item.id] === undefined) {
+            state.currentScores[item.id] = 2; // Default "เรียบร้อย" for fast positive checking
+          }
+        });
+
+        container.innerHTML = items.map((item, index) => {
+          const val = state.currentScores[item.id];
+          return `
+            <div class="check-row">
+              <div class="check-row-text">
+                <div class="check-row-title">${index + 1}. ${escapeHtml(item.title)}</div>
+                ${item.desc ? `<div class="check-row-desc">${escapeHtml(item.desc)}</div>` : ''}
+              </div>
+              <div class="rating-group" data-item-id="${escapeHtml(item.id)}">
+                <button type="button" class="rate-btn ${val === 2 ? 'active-good' : ''}" data-score="2">✓ เรียบร้อย (2)</button>
+                <button type="button" class="rate-btn ${val === 1 ? 'active-fair' : ''}" data-score="1">◐ พอใช้ (1)</button>
+                <button type="button" class="rate-btn ${val === 0 ? 'active-poor' : ''}" data-score="0">✕ ปรับปรุง (0)</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateLiveScore();
+      }
+
+      function updateLiveScore() {
+        const items = state.settings.checklistItems || DEFAULT_CHECKLIST;
+        const maxScore = items.length * 2;
+        let earned = 0;
+        for (const item of items) {
+          earned += Number(state.currentScores[item.id] ?? 0);
+        }
+        const percent = maxScore > 0 ? Math.round((earned / maxScore) * 100) : 0;
+        const status = getScoreStatus(percent);
+
+        document.getElementById('live-score-text').textContent = `${earned} / ${maxScore} คะแนน (${percent}%)`;
+        const badge = document.getElementById('live-status-badge');
+        badge.className = `badge ${status.cls}`;
+        badge.textContent = status.label;
+      }
+
+      function renderPhotoPreviews() {
+        const container = document.getElementById('photo-preview-container');
+        if (state.pendingPhotos.length === 0) {
+          container.innerHTML = '';
+          return;
+        }
+        container.innerHTML = state.pendingPhotos.map((p, idx) => `
+          <div class="photo-thumb-wrap">
+            <img src="${p.dataUrl}" alt="${escapeHtml(p.name || 'รูปหลักฐาน')}" />
+            <button type="button" class="photo-remove-btn" data-remove-photo="${idx}" title="ลบรูปนี้">✕</button>
+          </div>
+        `).join('');
+      }
+
+      function renderZonesGrid() {
+        const grid = document.getElementById('zones-grid');
+        const q = (document.getElementById('zone-search').value || '').trim().toLowerCase();
+        const levelFilter = document.getElementById('zone-filter-level').value;
+
+        const filtered = state.zones.filter((z) => {
+          if (levelFilter && z.level !== levelFilter) return false;
+          if (!q) return true;
+          const hay = [z.code, z.name, z.classGroup, z.leader, z.building, z.councilPic, z.details]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              ไม่พบข้อมูลเขตพื้นที่รับผิดชอบที่ค้นหา
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((z) => {
+          const zInspections = state.inspections.filter((i) => i.zoneId === z.id);
+          const avg = zInspections.length
+            ? Math.round(zInspections.reduce((s, i) => s + (i.percent || 0), 0) / zInspections.length)
+            : null;
+          const last = zInspections[0];
+          const badge = avg !== null ? getScoreStatus(avg) : { label: 'ยังไม่เคยตรวจ', cls: 'badge-muted' };
+
+          return `
+            <div class="zone-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span class="zone-code">เขต ${escapeHtml(z.code)} • ${escapeHtml(z.level)}</span>
+                  <span class="badge ${badge.cls}">${avg !== null ? `เฉลี่ย ${avg}% (${badge.label})` : badge.label}</span>
+                </div>
+                <h3 class="zone-title">${escapeHtml(z.name)}</h3>
+                <div class="zone-meta-list">
+                  <div>🎓 <strong>รับผิดชอบโดย:</strong> ${escapeHtml(z.classGroup)}</div>
+                  ${z.leader ? `<div>👤 <strong>หัวหน้าเวร:</strong> ${escapeHtml(z.leader)}</div>` : ''}
+                  ${z.building ? `<div>🏢 <strong>บริเวณ:</strong> ${escapeHtml(z.building)}</div>` : ''}
+                  ${z.councilPic ? `<div>🛡️ <strong>สภาฯ ผู้ดูแล:</strong> ${escapeHtml(z.councilPic)}</div>` : ''}
+                  ${z.details ? `<div style="color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(z.details)}</div>` : ''}
+                  ${last ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">ตรวจล่าสุด: ${formatThaiDate(last.date)} (${last.percent}%)</div>` : ''}
+                </div>
+              </div>
+              <div class="btn-group" style="padding-top:10px; border-top:1px solid var(--border);">
+                <button type="button" class="btn btn-primary btn-sm" data-inspect-zone="${escapeHtml(z.id)}">📝 ตรวจเขตนี้</button>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-zone="${escapeHtml(z.id)}">✏️ แก้ไข</button>
+                <button type="button" class="btn btn-danger btn-sm" data-delete-zone="${escapeHtml(z.id)}">🗑️ ลบ</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAnalyticsAndHistory() {
+        // Stats
+        const totalZones = state.zones.length;
+        const totalIns = state.inspections.length;
+        const avgScore = totalIns
+          ? Math.round(state.inspections.reduce((s, i) => s + (i.percent || 0), 0) / totalIns)
+          : 0;
+        const passCount = state.inspections.filter((i) => (i.percent || 0) >= 80).length;
+        const passRate = totalIns ? Math.round((passCount / totalIns) * 100) : 0;
+        const needFixCount = state.inspections.filter((i) => (i.percent || 0) < 60).length;
+
+        document.getElementById('stat-total-zones').textContent = totalZones;
+        document.getElementById('stat-total-inspections').textContent = totalIns;
+        document.getElementById('stat-avg-score').textContent = `${avgScore}%`;
+        document.getElementById('stat-pass-rate').textContent = `ดีเยี่ยม ${passCount} ครั้ง (${passRate}%)`;
+        document.getElementById('stat-need-fix').textContent = needFixCount;
+
+        // Ranking Table
+        const rankTbody = document.getElementById('ranking-tbody');
+        if (state.zones.length === 0) {
+          rankTbody.innerHTML = '<tr><td colspan="6" class="empty-state">ยังไม่มีข้อมูลเขตรับผิดชอบ</td></tr>';
+        } else {
+          const ranked = state.zones.map((z) => {
+            const list = state.inspections.filter((i) => i.zoneId === z.id);
+            const avg = list.length ? Math.round(list.reduce((s, i) => s + (i.percent || 0), 0) / list.length) : -1;
+            return { zone: z, count: list.length, avg, last: list[0] || null };
+          }).sort((a, b) => b.avg - a.avg);
+
+          rankTbody.innerHTML = ranked.map((r, idx) => {
+            const medal = idx === 0 && r.avg >= 0 ? '🥇 ' : idx === 1 && r.avg >= 0 ? '🥈 ' : idx === 2 && r.avg >= 0 ? '🥉 ' : '';
+            const status = r.avg >= 0 ? getScoreStatus(r.avg) : { label: 'รอตรวจ', cls: 'badge-muted' };
+            return `
+              <tr>
+                <td><strong>${medal}${idx + 1}</strong></td>
+                <td><strong>[${escapeHtml(r.zone.code)}]</strong> ${escapeHtml(r.zone.name)}</td>
+                <td>${escapeHtml(r.zone.classGroup)}</td>
+                <td>${r.count} ครั้ง</td>
+                <td>${r.avg >= 0 ? `<strong>${r.avg}%</strong>` : '-'}</td>
+                <td>
+                  <span class="badge ${status.cls}">${status.label}</span>
+                  ${r.last ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">ล่าสุด ${formatThaiDate(r.last.date)}</div>` : ''}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // History Table with Filters
+        const fDate = document.getElementById('filter-history-date').value;
+        const fZone = document.getElementById('filter-history-zone').value;
+        const fStatus = document.getElementById('filter-history-status').value;
+
+        const filteredIns = state.inspections.filter((ins) => {
+          if (fDate && ins.date !== fDate) return false;
+          if (fZone && ins.zoneId !== fZone) return false;
+          if (fStatus && getScoreStatus(ins.percent).label !== fStatus) return false;
+          return true;
+        });
+
+        const historyTbody = document.getElementById('history-tbody');
+        if (filteredIns.length === 0) {
+          historyTbody.innerHTML = '<tr><td colspan="6" class="empty-state">ไม่พบบันทึกประวัติการตรวจเวรตามเงื่อนไขที่เลือก</td></tr>';
+          return;
+        }
+
+        historyTbody.innerHTML = filteredIns.map((ins) => {
+          const st = getScoreStatus(ins.percent);
+          const photoCount = Array.isArray(ins.photos) ? ins.photos.length : 0;
+          return `
+            <tr>
+              <td>
+                <strong>${formatThaiDate(ins.date)}</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(ins.shift)}</div>
+              </td>
+              <td>
+                <strong>[${escapeHtml(ins.zoneCode || '-')}] ${escapeHtml(ins.zoneName || 'ไม่พบเขต')}</strong>
+                <div style="font-size:0.82rem; color:var(--text-muted);">
+                  รับผิดชอบ: ${escapeHtml(ins.classGroup || '-')} • เวร: ${escapeHtml(ins.studentPresent || '-')}
+                </div>
+              </td>
+              <td>${escapeHtml(ins.inspector)}</td>
+              <td>
+                <span class="badge ${st.cls}">${ins.percent}% • ${st.label}</span>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${ins.earned}/${ins.maxScore} คะแนน</div>
+              </td>
+              <td>
+                ${ins.notes ? `<div style="font-size:0.86rem;">${escapeHtml(ins.notes)}</div>` : '<span style="color:var(--text-muted);">-</span>'}
+                ${photoCount > 0 ? `<div style="margin-top:4px;"><span class="badge badge-purple">📷 แนบ ${photoCount} รูป</span></div>` : ''}
+              </td>
+              <td class="no-print">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-outline btn-sm" data-view-ins="${escapeHtml(ins.id)}">ดูรายละเอียด</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-ins="${escapeHtml(ins.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-ins="${escapeHtml(ins.id)}">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderSettingsForm() {
+        document.getElementById('setting-school-name').value = state.settings.schoolName || '';
+        document.getElementById('setting-council-name').value = state.settings.councilName || '';
+
+        const editor = document.getElementById('settings-checklist-editor');
+        const items = state.settings.checklistItems || DEFAULT_CHECKLIST;
+        editor.innerHTML = items.map((item, idx) => `
+          <div class="check-row" data-setting-item-idx="${idx}" style="padding:10px;">
+            <div style="flex:1 1 220px;">
+              <input type="text" class="setting-item-title" value="${escapeHtml(item.title)}" placeholder="หัวข้อการตรวจ" required />
+            </div>
+            <div style="flex:1 1 260px;">
+              <input type="text" class="setting-item-desc" value="${escapeHtml(item.desc || '')}" placeholder="คำอธิบายเกณฑ์ (ไม่บังคับ)" />
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-remove-checklist-idx="${idx}">ลบ</button>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderHeaderSettings();
+        updateDbStatusUI();
+        renderTodayProgress();
+        renderZoneSelectors();
+        renderChecklistForm();
+        renderPhotoPreviews();
+        renderZonesGrid();
+        renderAnalyticsAndHistory();
+        renderSettingsForm();
+      }
+
+      // ============================================================
+      // 7. Navigation & Tab Switching
+      // ============================================================
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ============================================================
+      // 8. Inspection Form Handlers
+      // ============================================================
+      function resetInspectionForm() {
+        document.getElementById('editing-inspection-id').value = '';
+        document.getElementById('inspect-form-heading').textContent = '📝 แบบบันทึกการตรวจเวรพื้นที่';
+        document.getElementById('btn-submit-inspection').textContent = '💾 บันทึกผลการตรวจลงฐานข้อมูล';
+        document.getElementById('inspect-date').value = getTodayISO();
+        document.getElementById('inspect-shift').selectedIndex = 0;
+        document.getElementById('inspect-inspector').value = state.settings.lastInspector || '';
+        document.getElementById('inspect-zone-select').value = '';
+        document.getElementById('inspect-student-present').selectedIndex = 0;
+        document.getElementById('inspect-notes').value = '';
+        document.getElementById('inspect-photos').value = '';
+        state.pendingPhotos = [];
+        state.currentScores = {};
+        renderSelectedZoneBanner();
+        renderChecklistForm();
+        renderPhotoPreviews();
+      }
+
+      document.getElementById('btn-reset-inspect-form').addEventListener('click', resetInspectionForm);
+
+      document.getElementById('inspect-zone-select').addEventListener('change', renderSelectedZoneBanner);
+
+      document.getElementById('today-zones-grid').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-quick-zone]');
+        if (!chip) return;
+        const zoneId = chip.dataset.quickZone;
+        document.getElementById('inspect-zone-select').value = zoneId;
+        renderSelectedZoneBanner();
+        document.getElementById('inspect-zone-select').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('checklist-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('.rate-btn');
+        if (!btn) return;
+        const group = btn.closest('.rating-group');
+        const itemId = group.dataset.itemId;
+        const score = Number(btn.dataset.score);
+        state.currentScores[itemId] = score;
+        renderChecklistForm();
+      });
+
+      document.getElementById('inspect-photos').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        for (const file of files) {
+          if (state.pendingPhotos.length >= 6) {
+            showToast('แนบได้สูงสุด 6 รูปต่อครั้ง เพื่อประหยัดพื้นที่ฐานข้อมูล', 'error');
+            break;
+          }
+          try {
+            const compressed = await compressImageFile(file);
+            state.pendingPhotos.push(compressed);
+          } catch (err) {
+            showToast(`ไม่สามารถอ่านไฟล์ ${file.name} ได้`, 'error');
+          }
+        }
+        e.target.value = '';
+        renderPhotoPreviews();
+      });
+
+      document.getElementById('photo-preview-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-photo]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removePhoto);
+        state.pendingPhotos.splice(idx, 1);
+        renderPhotoPreviews();
+      });
+
+      document.getElementById('inspection-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const zoneId = document.getElementById('inspect-zone-select').value;
+        const zone = state.zones.find((z) => z.id === zoneId);
+        if (!zone) {
+          showToast('กรุณาเลือกพื้นที่เขตรับผิดชอบก่อนบันทึก', 'error');
+          return;
+        }
+
+        const inspector = document.getElementById('inspect-inspector').value.trim();
+        const date = document.getElementById('inspect-date').value;
+        const shift = document.getElementById('inspect-shift').value;
+        const studentPresent = document.getElementById('inspect-student-present').value;
+        const notes = document.getElementById('inspect-notes').value.trim();
+        const editingId = document.getElementById('editing-inspection-id').value;
+
+        const items = state.settings.checklistItems || DEFAULT_CHECKLIST;
+        const itemResults = items.map((item) => ({
+          id: item.id,
+          title: item.title,
+          score: Number(state.currentScores[item.id] ?? 0)
+        }));
+        const earned = itemResults.reduce((s, x) => s + x.score, 0);
+        const maxScore = items.length * 2;
+        const percent = maxScore > 0 ? Math.round((earned / maxScore) * 100) : 0;
+
+        const existing = editingId ? state.inspections.find((i) => i.id === editingId) : null;
+        const record = {
+          id: editingId || uid('ins'),
+          date,
+          shift,
+          inspector,
+          zoneId: zone.id,
+          zoneCode: zone.code,
+          zoneName: zone.name,
+          classGroup: zone.classGroup,
+          studentPresent,
+          notes,
+          itemResults,
+          earned,
+          maxScore,
+          percent,
+          photos: [...state.pendingPhotos],
+          createdAt: existing ? existing.createdAt : Date.now(),
+          updatedAt: Date.now()
+        };
+
+        await DB.put('inspections', record);
+
+        // Remember last inspector name
+        state.settings.lastInspector = inspector;
+        await DB.put('settings', state.settings);
+
+        await loadAllData();
+        resetInspectionForm();
+        renderAll();
+        showToast(editingId ? 'อัปเดตผลการตรวจเรียบร้อยแล้ว' : `บันทึกผลการตรวจเขต ${zone.code} ลงฐานข้อมูลแล้ว`, 'success');
+      });
+
+      // ============================================================
+      // 9. Zones Management Handlers
+      // ============================================================
+      const zoneModal = document.getElementById('zone-modal');
+
+      function openZoneModal(zone = null) {
+        document.getElementById('zone-modal-title').textContent = zone ? 'แก้ไขข้อมูลเขตรับผิดชอบ' : 'เพิ่มเขตรับผิดชอบนักเรียน';
+        document.getElementById('zone-id').value = zone ? zone.id : '';
+        document.getElementById('zone-code').value = zone ? zone.code : '';
+        document.getElementById('zone-level').value = zone ? zone.level : 'ม.1';
+        document.getElementById('zone-name').value = zone ? zone.name : '';
+        document.getElementById('zone-class-group').value = zone ? zone.classGroup : '';
+        document.getElementById('zone-leader').value = zone ? (zone.leader || '') : '';
+        document.getElementById('zone-building').value = zone ? (zone.building || '') : '';
+        document.getElementById('zone-council-pic').value = zone ? (zone.councilPic || '') : '';
+        document.getElementById('zone-details').value = zone ? (zone.details || '') : '';
+        zoneModal.classList.add('open');
+      }
+
+      function closeZoneModal() {
+        zoneModal.classList.remove('open');
+      }
+
+      document.getElementById('btn-open-add-zone').addEventListener('click', () => openZoneModal());
+      document.getElementById('btn-close-zone-modal').addEventListener('click', closeZoneModal);
+      document.getElementById('btn-cancel-zone-modal').addEventListener('click', closeZoneModal);
+      zoneModal.addEventListener('click', (e) => {
+        if (e.target === zoneModal) closeZoneModal();
+      });
+
+      document.getElementById('zone-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('zone-id').value || uid('zone');
+        const zone = {
+          id,
+          code: document.getElementById('zone-code').value.trim(),
+          level: document.getElementById('zone-level').value,
+          name: document.getElementById('zone-name').value.trim(),
+          classGroup: document.getElementById('zone-class-group').value.trim(),
+          leader: document.getElementById('zone-leader').value.trim(),
+          building: document.getElementById('zone-building').value.trim(),
+          councilPic: document.getElementById('zone-council-pic').value.trim(),
+          details: document.getElementById('zone-details').value.trim()
+        };
+        await DB.put('zones', zone);
+        await loadAllData();
+        renderAll();
+        closeZoneModal();
+        showToast(`บันทึกข้อมูลเขต ${zone.code} เรียบร้อยแล้ว`, 'success');
+      });
+
+      document.getElementById('zone-search').addEventListener('input', renderZonesGrid);
+      document.getElementById('zone-filter-level').addEventListener('change', renderZonesGrid);
+
+      document.getElementById('zones-grid').addEventListener('click', async (e) => {
+        const inspectBtn = e.target.closest('[data-inspect-zone]');
+        if (inspectBtn) {
+          const zId = inspectBtn.dataset.inspectZone;
+          switchTab('inspect');
+          document.getElementById('inspect-zone-select').value = zId;
+          renderSelectedZoneBanner();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-zone]');
+        if (editBtn) {
+          const z = state.zones.find((item) => item.id === editBtn.dataset.editZone);
+          if (z) openZoneModal(z);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-zone]');
+        if (delBtn) {
+          const zId = delBtn.dataset.deleteZone;
+          const z = state.zones.find((item) => item.id === zId);
+          if (!z) return;
+          if (!confirm(`ต้องการลบเขตพื้นที่ "[${z.code}] ${z.name}" ออกจากฐานข้อมูลใช่หรือไม่?`)) return;
+          await DB.delete('zones', zId);
+          await loadAllData();
+          renderAll();
+          showToast('ลบข้อมูลเขตพื้นที่แล้ว');
+        }
+      });
+
+      // ============================================================
+      // 10. History, Detail Modal, Export CSV & Print
+      // ============================================================
+      document.getElementById('filter-history-date').addEventListener('change', renderAnalyticsAndHistory);
+      document.getElementById('filter-history-zone').addEventListener('change', renderAnalyticsAndHistory);
+      document.getElementById('filter-history-status').addEventListener('change', renderAnalyticsAndHistory);
+      document.getElementById('btn-clear-history-filters').addEventListener('click', () => {
+        document.getElementById('filter-history-date').value = '';
+        document.getElementById('filter-history-zone').value = '';
+        document.getElementById('filter-history-status').value = '';
+        renderAnalyticsAndHistory();
+      });
+
+      const detailModal = document.getElementById('detail-modal');
+      function closeDetailModal() {
+        detailModal.classList.remove('open');
+      }
+      document.getElementById('btn-close-detail-modal').addEventListener('click', closeDetailModal);
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeDetailModal();
+      });
+
+      document.getElementById('history-tbody').addEventListener('click', async (e) => {
+        const viewBtn = e.target.closest('[data-view-ins]');
+        if (viewBtn) {
+          const ins = state.inspections.find((x) => x.id === viewBtn.dataset.viewIns);
+          if (!ins) return;
+          const st = getScoreStatus(ins.percent);
+          const body = document.getElementById('detail-modal-body');
+          const itemsHtml = (ins.itemResults || []).map((it) => {
+            const label = it.score === 2 ? '✓ เรียบร้อย (2)' : it.score === 1 ? '◐ พอใช้ (1)' : '✕ ปรับปรุง (0)';
+            const cls = it.score === 2 ? 'badge-success' : it.score === 1 ? 'badge-warning' : 'badge-danger';
+            return `<div style="display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--border);">
+              <span>${escapeHtml(it.title)}</span>
+              <span class="badge ${cls}">${label}</span>
+            </div>`;
+          }).join('');
+
+          const photosHtml = Array.isArray(ins.photos) && ins.photos.length
+            ? `<div style="margin-top:12px;">
+                <strong>รูปภาพหลักฐาน:</strong>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-top:8px;">
+                  ${ins.photos.map((p) => `<a href="${p.dataUrl}" target="_blank" rel="noopener"><img src="${p.dataUrl}" alt="หลักฐาน" style="width:100%; height:140px; object-fit:cover; border-radius:10px; border:1px solid var(--border);" /></a>`).join('')}
+                </div>
+              </div>`
+            : '';
+
+          body.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:12px;">
+              <div>
+                <div style="font-size:1.05rem; font-weight:800;">[${escapeHtml(ins.zoneCode)}] ${escapeHtml(ins.zoneName)}</div>
+                <div style="font-size:0.88rem; color:var(--text-muted);">
+                  วันที่ ${formatThaiDate(ins.date)} • ${escapeHtml(ins.shift)}
+                </div>
+              </div>
+              <span class="badge ${st.cls}" style="font-size:0.9rem; padding:5px 12px;">${ins.percent}% • ${st.label} (${ins.earned}/${ins.maxScore})</span>
+            </div>
+            <div style="background:var(--surface-soft); padding:10px 12px; border-radius:10px; font-size:0.9rem; margin-bottom:12px;">
+              <div>🎓 <strong>ผู้รับผิดชอบเขต:</strong> ${escapeHtml(ins.classGroup)}</div>
+              <div>👥 <strong>การมาปฏิบัติหน้าที่:</strong> ${escapeHtml(ins.studentPresent)}</div>
+              <div>🛡️ <strong>กรรมการสภาผู้ตรวจ:</strong> ${escapeHtml(ins.inspector)}</div>
+              <div>📝 <strong>หมายเหตุ:</strong> ${ins.notes ? escapeHtml(ins.notes) : '-'}</div>
+            </div>
+            <div><strong>รายละเอียดคะแนนรายข้อ:</strong></div>
+            <div style="margin-top:4px;">${itemsHtml}</div>
+            ${photosHtml}
+          `;
+          detailModal.classList.add('open');
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-ins]');
+        if (editBtn) {
+          const ins = state.inspections.find((x) => x.id === editBtn.dataset.editIns);
+          if (!ins) return;
+          switchTab('inspect');
+          document.getElementById('editing-inspection-id').value = ins.id;
+          document.getElementById('inspect-form-heading').textContent = '✏️ แก้ไขบันทึกการตรวจเวรพื้นที่';
+          document.getElementById('btn-submit-inspection').textContent = '💾 อัปเดตบันทึกการตรวจ';
+          document.getElementById('inspect-date').value = ins.date;
+          document.getElementById('inspect-shift').value = ins.shift;
+          document.getElementById('inspect-inspector').value = ins.inspector;
+          document.getElementById('inspect-zone-select').value = ins.zoneId;
+          document.getElementById('inspect-student-present').value = ins.studentPresent || 'มาครบทุกคน';
+          document.getElementById('inspect-notes').value = ins.notes || '';
+          state.currentScores = {};
+          (ins.itemResults || []).forEach((it) => {
+            state.currentScores[it.id] = it.score;
+          });
+          state.pendingPhotos = Array.isArray(ins.photos) ? [...ins.photos] : [];
+          renderSelectedZoneBanner();
+          renderChecklistForm();
+          renderPhotoPreviews();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-ins]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteIns;
+          if (!confirm('ต้องการลบบันทึกการตรวจรายการนี้ใช่หรือไม่?')) return;
+          await DB.delete('inspections', id);
+          await loadAllData();
+          renderAll();
+          showToast('ลบบันทึกการตรวจแล้ว');
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (state.inspections.length === 0) {
+          showToast('ยังไม่มีข้อมูลประวัติการตรวจสำหรับส่งออก', 'error');
+          return;
+        }
+        const headers = ['วันที่', 'รอบเวร', 'รหัสเขต', 'ชื่อเขตพื้นที่', 'ผู้รับผิดชอบ', 'การมาปฏิบัติหน้าที่', 'ผู้ตรวจ(สภานักเรียน)', 'คะแนนที่ได้', 'คะแนนเต็ม', 'ร้อยละ', 'สถานะ', 'หมายเหตุ'];
+        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const rows = state.inspections.map((ins) => [
+          ins.date,
+          ins.shift,
+          ins.zoneCode,
+          ins.zoneName,
+          ins.classGroup,
+          ins.studentPresent,
+          ins.inspector,
+          ins.earned,
+          ins.maxScore,
+          `${ins.percent}%`,
+          getScoreStatus(ins.percent).label,
+          ins.notes || ''
+        ].map(csvCell).join(','));
+
+        const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `รายงานตรวจเวรพื้นที่_${getTodayISO()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์ Excel (CSV) เรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btn-print-report').addEventListener('click', () => {
+        window.print();
+      });
+
+      // ============================================================
+      // 11. Settings & Database Backup/Restore Handlers
+      // ============================================================
+      function readChecklistEditorFromDOM() {
+        const rows = document.querySelectorAll('#settings-checklist-editor [data-setting-item-idx]');
+        const items = [];
+        rows.forEach((row, idx) => {
+          const title = row.querySelector('.setting-item-title').value.trim();
+          const desc = row.querySelector('.setting-item-desc').value.trim();
+          if (title) {
+            const existing = state.settings.checklistItems[idx];
+            items.push({
+              id: existing ? existing.id : uid('chk'),
+              title,
+              desc
+            });
+          }
+        });
+        return items;
+      }
+
+      document.getElementById('btn-add-checklist-item').addEventListener('click', () => {
+        state.settings.checklistItems = readChecklistEditorFromDOM();
+        state.settings.checklistItems.push({ id: uid('chk'), title: '', desc: '' });
+        renderSettingsForm();
+      });
+
+      document.getElementById('settings-checklist-editor').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-checklist-idx]');
+        if (!btn) return;
+        const current = readChecklistEditorFromDOM();
+        if (current.length <= 1) {
+          showToast('ต้องมีหัวข้อการตรวจอย่างน้อย 1 ข้อ', 'error');
+          return;
+        }
+        const idx = Number(btn.dataset.removeChecklistIdx);
+        state.settings.checklistItems = current.filter((_, i) => i !== idx);
+        renderSettingsForm();
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const items = readChecklistEditorFromDOM();
+        if (items.length === 0) {
+          showToast('กรุณาระบุหัวข้อการตรวจอย่างน้อย 1 ข้อ', 'error');
+          return;
+        }
+        state.settings.schoolName = document.getElementById('setting-school-name').value.trim() || DEFAULT_SETTINGS.schoolName;
+        state.settings.councilName = document.getElementById('setting-council-name').value.trim() || DEFAULT_SETTINGS.councilName;
+        state.settings.checklistItems = items;
+        await DB.put('settings', state.settings);
+        renderAll();
+        showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', async () => {
+        const backup = {
+          app: 'StudentCouncilAreaDB',
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          zones: state.zones,
+          inspections: state.inspections
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ฐานข้อมูลตรวจเวรพื้นที่_${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์สำรองฐานข้อมูล (.json) เรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.zones) || !Array.isArray(data.inspections)) {
+            throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+          }
+          const replaceAll = confirm(
+            `พบข้อมูลในไฟล์: ${data.zones.length} เขตพื้นที่ และ ${data.inspections.length} ประวัติการตรวจ\n\nกด "ตกลง (OK)" เพื่อแทนที่ข้อมูลเดิมทั้งหมด หรือ "ยกเลิก (Cancel)" เพื่อนำเข้าแบบรวมกับข้อมูลเดิม`
+          );
+          if (replaceAll) {
+            await DB.clearStore('zones');
+            await DB.clearStore('inspections');
+          }
+          for (const z of data.zones) {
+            if (z && z.id) await DB.put('zones', z);
+          }
+          for (const ins of data.inspections) {
+            if (ins && ins.id) await DB.put('inspections', ins);
+          }
+          if (data.settings && data.settings.key === 'appSettings') {
+            await DB.put('settings', data.settings);
+          }
+          await DB.put('settings', { key: 'seededSampleZones', value: true });
+          await loadAllData();
+          renderAll();
+          showToast('นำเข้าฐานข้อมูลเรียบร้อยแล้ว', 'success');
+        } catch (err) {
+          showToast('ไม่สามารถนำเข้าไฟล์ได้: ' + err.message, 'error');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btn-restore-sample').addEventListener('click', async () => {
+        if (!confirm('ต้องการเพิ่ม/รีเซ็ตข้อมูลเขตรับผิดชอบตัวอย่าง 6 เขต (A1-C2) กลับมาใช่หรือไม่? (ประวัติการตรวจเดิมจะยังคงอยู่)')) return;
+        for (const z of SAMPLE_ZONES) {
+          await DB.put('zones', z);
+        }
+        await loadAllData();
+        renderAll();
+        showToast('โหลดข้อมูลเขตรับผิดชอบตัวอย่างเรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btn-clear-all-db').addEventListener('click', async () => {
+        if (!confirm('คำเตือน: ต้องการลบประวัติการตรวจเวรพื้นที่ทั้งหมดในฐานข้อมูลใช่หรือไม่? (ไม่สามารถกู้คืนได้หากไม่ได้ส่งออกไฟล์สำรองไว้)')) return;
+        await DB.clearStore('inspections');
+        await loadAllData();
+        renderAll();
+        showToast('ล้างประวัติการตรวจทั้งหมดเรียบร้อยแล้ว');
+      });
+
+      // ============================================================
+      // 12. Bootstrap
+      // ============================================================
+      async function bootstrap() {
+        await DB.init();
+        await loadAllData();
+        resetInspectionForm();
+        renderAll();
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
