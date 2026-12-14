@@ -15,6 +15,7 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
+      --topbar-bg: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
       --success: #16a34a;
       --success-soft: #dcfce7;
       --warning: #d97706;
@@ -44,7 +45,7 @@
 
     /* Header */
     .topbar {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+      background: var(--topbar-bg);
       color: #fff;
       padding: 18px 20px 14px;
       box-shadow: 0 4px 16px rgba(30, 58, 138, 0.18);
@@ -70,8 +71,8 @@
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(6px);
@@ -79,6 +80,15 @@
       place-items: center;
       font-size: 22px;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 3px;
     }
 
     .brand h1 {
@@ -92,6 +102,13 @@
       margin: 2px 0 0;
       font-size: 0.85rem;
       opacity: 0.9;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .db-pill {
@@ -117,6 +134,49 @@
     .db-dot.fallback {
       background: #fbbf24;
       box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .topbar-btn {
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+
+    .topbar-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-btn.admin-btn {
+      background: #fef08a;
+      color: #713f12;
+      border-color: #fde047;
+    }
+
+    .topbar-btn.admin-btn:hover {
+      background: #fde047;
     }
 
     /* Navigation Tabs */
@@ -157,14 +217,14 @@
 
     .tab-btn.active {
       background: #ffffff;
-      color: #1e3a8a;
+      color: var(--primary);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
     }
 
     /* Main Container */
     .container {
       max-width: 1180px;
-      margin: 20px auto 60px;
+      margin: 20px auto 40px;
       padding: 0 16px;
     }
 
@@ -279,6 +339,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="date"],
     input[type="number"],
     select,
@@ -305,6 +366,20 @@
     textarea {
       min-height: 82px;
       resize: vertical;
+    }
+
+    .inspector-readonly-box {
+      padding: 10px 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 43px;
     }
 
     /* Zone Banner inside Inspection Form */
@@ -507,6 +582,106 @@
       gap: 14px;
     }
 
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .charts-grid .card {
+      margin-bottom: 0;
+    }
+
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 16px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .bar-threshold {
+      position: absolute;
+      left: 80%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .svg-chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-chart-wrap svg {
+      width: 100%;
+      min-width: 300px;
+      height: auto;
+      display: block;
+    }
+
     .zone-card {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -681,6 +856,10 @@
       box-shadow: var(--shadow-lg);
     }
 
+    .modal.modal-lg {
+      max-width: 860px;
+    }
+
     .modal-header {
       display: flex;
       align-items: center;
@@ -700,6 +879,108 @@
       font-size: 18px;
       cursor: pointer;
       color: #475569;
+    }
+
+    /* Login & Admin UI */
+    .login-box {
+      max-width: 460px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 28px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-hint-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .quick-hint-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .admin-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .admin-section h4 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .logo-preview-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 16px;
+      border: 2px dashed #cbd5e1;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 36px;
+    }
+
+    .logo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+    }
+
+    .theme-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .theme-swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-swatch-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .theme-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
     }
 
     /* Toast */
@@ -737,6 +1018,17 @@
       display: none;
     }
 
+    /* Footer */
+    .site-footer {
+      max-width: 1180px;
+      margin: 0 auto 32px;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+    }
+
     @media print {
       body { background: #fff; }
       .topbar, .no-print, .btn, .nav-wrap { display: none !important; }
@@ -745,6 +1037,7 @@
       #panel-history { display: block !important; }
       .card { box-shadow: none; border: 1px solid #cbd5e1; }
       .print-only { display: block; margin-bottom: 16px; }
+      .site-footer { margin-top: 16px; font-size: 0.82rem; }
     }
 
     @media (max-width: 640px) {
@@ -759,30 +1052,64 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">📋</div>
+        <div class="brand-icon" id="header-brand-icon" aria-hidden="true">📋</div>
         <div>
           <h1 id="header-school-title">ระบบตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน</h1>
           <p id="header-council-subtitle">คณะกรรมการสภานักเรียน • บันทึกและจัดเก็บฐานข้อมูลในเครื่องอัตโนมัติ</p>
         </div>
       </div>
-      <div class="db-pill" id="db-status-pill" title="สถานะการจัดเก็บฐานข้อมูลในเบราว์เซอร์">
-        <span class="db-dot" id="db-status-dot"></span>
-        <span id="db-status-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
+
+      <div class="topbar-right">
+        <div class="db-pill" id="db-status-pill" title="สถานะการจัดเก็บฐานข้อมูลในเบราว์เซอร์">
+          <span class="db-dot" id="db-status-dot"></span>
+          <span id="db-status-text">กำลังเชื่อมต่อฐานข้อมูล...</span>
+        </div>
+        <div id="topbar-user-area" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;"></div>
       </div>
     </div>
 
     <nav class="nav-wrap" aria-label="เมนูหลัก">
-      <button class="tab-btn active" data-tab="inspect">📝 บันทึกตรวจเวรพื้นที่</button>
+      <button class="tab-btn" data-tab="login" id="nav-tab-login">🔑 เข้าสู่ระบบ</button>
+      <button class="tab-btn" data-tab="inspect">📝 บันทึกตรวจเวรพื้นที่</button>
       <button class="tab-btn" data-tab="zones">🗺️ เขตรับผิดชอบนักเรียน</button>
       <button class="tab-btn" data-tab="history">📊 ประวัติ &amp; สรุปผล</button>
-      <button class="tab-btn" data-tab="database">💾 ฐานข้อมูล &amp; ตั้งค่า</button>
+      <button class="tab-btn" data-tab="database">💾 สำรองฐานข้อมูล</button>
     </nav>
   </header>
 
   <main class="container">
 
+    <!-- ==================== TAB 0: LOGIN ==================== -->
+    <section id="panel-login" class="tab-panel">
+      <div class="login-box">
+        <div style="font-size:2.4rem; margin-bottom:8px;">🔑</div>
+        <h2 style="margin:0 0 6px; font-size:1.25rem;">เข้าสู่ระบบตรวจเวรพื้นที่</h2>
+        <p style="margin:0 0 18px; color:var(--text-muted); font-size:0.9rem;">
+          เข้าสู่ระบบด้วยบัญชีกรรมการสภานักเรียน หรือแอดมิน<br />
+          ระบบจะใช้ชื่อของบัญชีที่เข้าสู่ระบบเป็นผู้ตรวจเวรโดยอัตโนมัติ
+        </p>
+
+        <form id="user-login-form" style="text-align:left;">
+          <div class="form-group">
+            <label for="login-username">ชื่อผู้ใช้ (Username)</label>
+            <input type="text" id="login-username" placeholder="เช่น council1 หรือ admin" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">รหัสผ่าน</label>
+            <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">🔓 เข้าสู่ระบบ</button>
+        </form>
+
+        <div style="margin-top:18px; padding:12px; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; text-align:left; font-size:0.83rem;">
+          <div style="font-weight:700; margin-bottom:6px; color:#334155;">บัญชีเริ่มต้น (คลิกเพื่อกรอกเข้าสู่ระบบอย่างรวดเร็ว):</div>
+          <div id="quick-login-hints" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 1: INSPECT ==================== -->
-    <section id="panel-inspect" class="tab-panel active">
+    <section id="panel-inspect" class="tab-panel">
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📅 ความคืบหน้าการตรวจเวรวันนี้ (<span id="today-label-th"></span>)</h2>
@@ -791,7 +1118,16 @@
         <div id="today-zones-grid" class="today-grid"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="inspect-login-required" style="display:none; text-align:center; padding:32px 20px;">
+        <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+        <h3 style="margin:0 0 6px;">กรุณาเข้าสู่ระบบก่อนบันทึกการตรวจเวร</h3>
+        <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.92rem;">
+          ชื่อผู้ตรวจเวรจะบันทึกตามบัญชีกรรมการสภานักเรียนหรือแอดมินที่เข้าสู่ระบบ
+        </p>
+        <button type="button" class="btn btn-primary" id="btn-goto-login">🔑 ไปหน้าเข้าสู่ระบบ</button>
+      </div>
+
+      <div class="card" id="inspect-form-card">
         <div class="card-header">
           <h2 class="card-title" id="inspect-form-heading">📝 แบบบันทึกการตรวจเวรพื้นที่</h2>
           <button type="button" class="btn btn-outline btn-sm" id="btn-reset-inspect-form">ล้างฟอร์ม</button>
@@ -815,8 +1151,10 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="inspect-inspector">ชื่อกรรมการสภานักเรียนผู้ตรวจ *</label>
-              <input type="text" id="inspect-inspector" placeholder="เช่น นายกิตติภพ ใจดี (ม.5/1)" required />
+              <label>ผู้ตรวจเวร (ตามบัญชีที่เข้าสู่ระบบ)</label>
+              <div class="inspector-readonly-box" id="inspect-current-user-display">
+                <span>ยังไม่ได้เข้าสู่ระบบ</span>
+              </div>
             </div>
             <div class="form-group">
               <label for="inspect-zone-select">เลือกพื้นที่เขตรับผิดชอบ *</label>
@@ -903,8 +1241,13 @@
     <!-- ==================== TAB 3: HISTORY & ANALYTICS ==================== -->
     <section id="panel-history" class="tab-panel">
       <div class="print-only">
-        <h2 style="margin:0;">รายงานสรุปผลการตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน</h2>
-        <p style="margin:4px 0 0; color:#475569;" id="print-subtitle">คณะกรรมการสภานักเรียน</p>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img id="print-logo" alt="โลโก้" style="width:48px; height:48px; object-fit:contain; display:none;" />
+          <div>
+            <h2 style="margin:0;">รายงานสรุปผลการตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน</h2>
+            <p style="margin:4px 0 0; color:#475569;" id="print-subtitle">คณะกรรมการสภานักเรียน</p>
+          </div>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -939,6 +1282,24 @@
             <div class="stat-sub">รายการที่ได้คะแนนต่ำกว่า 60%</div>
           </div>
           <div class="stat-icon" style="background:var(--danger-soft); color:var(--danger);">⚠️</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📊 กราฟคะแนนเฉลี่ยรายเขตรับผิดชอบ</h2>
+            <span style="font-size:0.78rem; color:var(--text-muted);">เส้นประ = เกณฑ์ดีเยี่ยม 80%</span>
+          </div>
+          <div id="chart-zone-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📈 สัดส่วนผลประเมิน &amp; แนวโน้มรายวัน</h2>
+          </div>
+          <div id="chart-breakdown-wrap"></div>
+          <div id="chart-trend-svg" class="svg-chart-wrap"></div>
         </div>
       </div>
 
@@ -1003,7 +1364,7 @@
               <tr>
                 <th>วันที่ / รอบเวร</th>
                 <th>เขตพื้นที่ &amp; ผู้รับผิดชอบ</th>
-                <th>ผู้ตรวจ (สภาฯ)</th>
+                <th>ผู้ตรวจเวร</th>
                 <th>คะแนน</th>
                 <th>หมายเหตุ / รูปภาพ</th>
                 <th class="no-print">จัดการ</th>
@@ -1015,36 +1376,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: DATABASE & SETTINGS ==================== -->
+    <!-- ==================== TAB 4: DATABASE BACKUP ==================== -->
     <section id="panel-database" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">🏫 ตั้งค่าข้อมูลโรงเรียนและหัวข้อการตรวจ</h2>
-        </div>
-        <form id="settings-form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="setting-school-name">ชื่อหัวข้อ / ชื่อโรงเรียน</label>
-              <input type="text" id="setting-school-name" placeholder="เช่น ระบบตรวจเวรพื้นที่ — โรงเรียน..." />
-            </div>
-            <div class="form-group">
-              <label for="setting-council-name">หน่วยงานผู้ดูแล</label>
-              <input type="text" id="setting-council-name" placeholder="เช่น คณะกรรมการสภานักเรียน ปีการศึกษา 2569" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>หัวข้อรายการตรวจเวร (แก้ไข เพิ่ม หรือลบได้)</label>
-            <div id="settings-checklist-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <div style="margin-top:8px;">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-add-checklist-item">➕ เพิ่มหัวข้อการตรวจ</button>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>
-        </form>
-      </div>
-
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">💾 จัดการฐานข้อมูล (สำรอง / กู้คืน / ส่งต่อข้อมูล)</h2>
@@ -1067,7 +1400,7 @@
             <div>
               <div class="stat-label">จำนวนข้อมูลในฐานข้อมูล</div>
               <div class="stat-value" style="font-size:1.15rem;" id="db-record-counts">0 เขต / 0 ตรวจ</div>
-              <div class="stat-sub">พร้อมรูปภาพแนบทั้งหมด</div>
+              <div class="stat-sub">รวมบัญชีผู้ใช้ รูปภาพ และการตั้งค่า</div>
             </div>
             <div class="stat-icon" style="background:var(--success-soft); color:var(--success);">📦</div>
           </div>
@@ -1079,13 +1412,15 @@
             📥 นำเข้าฐานข้อมูล (.json)
           </label>
           <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;" />
-          <button type="button" class="btn btn-outline" id="btn-restore-sample">🔄 โหลดข้อมูลตัวอย่างเริ่มต้น</button>
-          <button type="button" class="btn btn-danger" id="btn-clear-all-db">🗑️ ล้างประวัติการตรวจทั้งหมด</button>
         </div>
       </div>
     </section>
 
   </main>
+
+  <footer class="site-footer" id="site-footer">
+    พัฒนาโดย นายปิยะณัฐ สามใจ, เด็กชายวสันต์ แม่นผล และเด็กชายธนินกรณ์ โสภาผล
+  </footer>
 
   <!-- ==================== MODAL: ADD / EDIT ZONE ==================== -->
   <div class="modal-backdrop" id="zone-modal">
@@ -1161,6 +1496,132 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ADMIN WINDOW ==================== -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="admin-modal-title">⚙️ หน้าต่างแอดมิน — แก้ไขระบบ โลโก้ และผู้ใช้งาน</h3>
+        <button type="button" class="modal-close" id="btn-close-admin-modal" aria-label="ปิด">✕</button>
+      </div>
+
+      <!-- Logo & Branding -->
+      <div class="admin-section">
+        <h4>🖼️ โลโก้ ข้อมูลหน้าเว็บ และเกณฑ์การตรวจ</h4>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:16px; padding:12px; background:var(--surface-soft); border-radius:12px; border:1px solid var(--border);">
+          <div class="logo-preview-box" id="admin-logo-preview">📋</div>
+          <div style="flex:1 1 240px;">
+            <div style="font-weight:700; margin-bottom:4px;">โลโก้โรงเรียน / สภานักเรียน</div>
+            <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:8px;">
+              รองรับ PNG, JPG, SVG, WebP (ปรับขนาดและบันทึกลงฐานข้อมูลอัตโนมัติ)
+            </div>
+            <div class="btn-group">
+              <label class="btn btn-primary btn-sm" for="admin-logo-input" style="margin:0; cursor:pointer;">📤 อัปโหลดโลโก้</label>
+              <input type="file" id="admin-logo-input" accept="image/*" style="display:none;" />
+              <button type="button" class="btn btn-danger btn-sm" id="btn-remove-logo">🗑️ ลบโลโก้</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="settings-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="setting-school-name">ชื่อหัวข้อ / ชื่อโรงเรียน</label>
+              <input type="text" id="setting-school-name" placeholder="เช่น ระบบตรวจเวรพื้นที่ — โรงเรียน..." />
+            </div>
+            <div class="form-group">
+              <label for="setting-council-name">คำอธิบายใต้ชื่อ / หน่วยงานผู้ดูแล</label>
+              <input type="text" id="setting-council-name" placeholder="เช่น คณะกรรมการสภานักเรียน ปีการศึกษา 2569" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="setting-footer-text">ข้อความส่วนท้ายเว็บ (Footer)</label>
+            <input type="text" id="setting-footer-text" placeholder="ระบุข้อความ Footer เช่น รายชื่อผู้พัฒนา" />
+          </div>
+
+          <div class="form-group">
+            <label>สีธีมหลักของเว็บไซต์</label>
+            <div class="theme-swatches" id="admin-theme-swatches">
+              <button type="button" class="theme-swatch-btn" data-theme="blue"><span class="theme-dot" style="background:#2563eb;"></span> น้ำเงินสภาฯ</button>
+              <button type="button" class="theme-swatch-btn" data-theme="green"><span class="theme-dot" style="background:#16a34a;"></span> เขียวรักษ์โลก</button>
+              <button type="button" class="theme-swatch-btn" data-theme="purple"><span class="theme-dot" style="background:#7c3aed;"></span> ม่วงราชพฤกษ์</button>
+              <button type="button" class="theme-swatch-btn" data-theme="red"><span class="theme-dot" style="background:#dc2626;"></span> แดงเลือดหมู</button>
+              <button type="button" class="theme-swatch-btn" data-theme="orange"><span class="theme-dot" style="background:#ea580c;"></span> ส้ม-ทอง</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label>หัวข้อรายการตรวจเวร (แก้ไข เพิ่ม หรือลบได้)</label>
+            <div id="settings-checklist-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div class="btn-group" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-add-checklist-item">➕ เพิ่มหัวข้อการตรวจ</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-reset-default-checklist">↩️ คืนค่า 5 หัวข้อมาตรฐาน</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าหน้าเว็บ</button>
+        </form>
+      </div>
+
+      <!-- User Accounts Management -->
+      <div class="admin-section">
+        <h4>👥 จัดการบัญชีผู้ใช้งาน (กรรมการสภานักเรียน &amp; แอดมิน)</h4>
+        <form id="admin-user-form" style="margin-bottom:14px; padding:12px; background:var(--surface-soft); border-radius:10px; border:1px solid var(--border);">
+          <input type="hidden" id="admin-user-id" value="" />
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="admin-user-username">ชื่อผู้ใช้ (Username) *</label>
+              <input type="text" id="admin-user-username" placeholder="เช่น somchai" required />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="admin-user-password">รหัสผ่าน *</label>
+              <input type="text" id="admin-user-password" placeholder="เช่น 1234" required />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="admin-user-fullname">ชื่อที่แสดงเวลาตรวจ *</label>
+              <input type="text" id="admin-user-fullname" placeholder="เช่น นายสมชาย ใจดี (ม.5/1)" required />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="admin-user-role">สิทธิ์การใช้งาน *</label>
+              <select id="admin-user-role">
+                <option value="member">กรรมการสภานักเรียน</option>
+                <option value="admin">แอดมิน (มีหน้าต่างแอดมิน)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-admin-user">➕ เพิ่มบัญชีผู้ใช้</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-admin-user-form" style="display:none;">ยกเลิกการแก้ไข</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อผู้ใช้</th>
+                <th>ชื่อที่แสดงตอนตรวจ</th>
+                <th>สิทธิ์</th>
+                <th>รหัสผ่าน</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- System Data Reset -->
+      <div class="admin-section" style="margin-bottom:0;">
+        <h4>⚠️ จัดการข้อมูลระบบ</h4>
+        <div class="btn-group">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-restore-sample">🔄 โหลดข้อมูลเขตรับผิดชอบตัวอย่าง (6 เขต)</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-db">🗑️ ล้างประวัติการตรวจทั้งหมด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toast-container"></div>
 
   <script>
@@ -1171,8 +1632,9 @@
       // 1. Default Data & Constants
       // ============================================================
       const DB_NAME = 'StudentCouncilAreaDB';
-      const DB_VERSION = 1;
-      const FALLBACK_LS_KEY = 'StudentCouncilAreaDB_Fallback_v1';
+      const DB_VERSION = 2;
+      const FALLBACK_LS_KEY = 'StudentCouncilAreaDB_Fallback_v2';
+      const CURRENT_USER_LS_KEY = 'StudentCouncilCurrentUserId_v1';
 
       const DEFAULT_CHECKLIST = [
         { id: 'c1', title: 'ความสะอาดพื้นและทางเดิน', desc: 'ไม่มีขยะ เศษใบไม้ หรือคราบสกปรกตกค้าง' },
@@ -1182,13 +1644,72 @@
         { id: 'c5', title: 'การปฏิบัติหน้าที่ของนักเรียนเวร', desc: 'นักเรียนผู้รับผิดชอบมาปฏิบัติหน้าที่ตรงเวลาและตั้งใจ' }
       ];
 
+      const THEME_PRESETS = {
+        blue: {
+          primary: '#2563eb',
+          primaryHover: '#1d4ed8',
+          primarySoft: '#eff6ff',
+          topbar: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%)'
+        },
+        green: {
+          primary: '#16a34a',
+          primaryHover: '#15803d',
+          primarySoft: '#f0fdf4',
+          topbar: 'linear-gradient(135deg, #14532d 0%, #16a34a 60%, #22c55e 100%)'
+        },
+        purple: {
+          primary: '#7c3aed',
+          primaryHover: '#6d28d9',
+          primarySoft: '#f5f3ff',
+          topbar: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 60%, #8b5cf6 100%)'
+        },
+        red: {
+          primary: '#dc2626',
+          primaryHover: '#b91c1c',
+          primarySoft: '#fef2f2',
+          topbar: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 60%, #ef4444 100%)'
+        },
+        orange: {
+          primary: '#ea580c',
+          primaryHover: '#c2410c',
+          primarySoft: '#fff7ed',
+          topbar: 'linear-gradient(135deg, #9a3412 0%, #ea580c 60%, #f59e0b 100%)'
+        }
+      };
+
       const DEFAULT_SETTINGS = {
         key: 'appSettings',
         schoolName: 'ระบบตรวจเวรพื้นที่เขตรับผิดชอบนักเรียน',
         councilName: 'คณะกรรมการสภานักเรียน • บันทึกและจัดเก็บฐานข้อมูลในเครื่องอัตโนมัติ',
-        lastInspector: '',
+        footerText: 'พัฒนาโดย นายปิยะณัฐ สามใจ, เด็กชายวสันต์ แม่นผล และเด็กชายธนินกรณ์ โสภาผล',
+        logoDataUrl: '',
+        themePreset: 'blue',
         checklistItems: DEFAULT_CHECKLIST
       };
+
+      const DEFAULT_USERS = [
+        {
+          id: 'user-council1',
+          username: 'council1',
+          password: '1234',
+          fullName: 'นายกิตติภพ ใจดี (ม.5/1)',
+          role: 'member'
+        },
+        {
+          id: 'user-council2',
+          username: 'council2',
+          password: '1234',
+          fullName: 'นางสาวพิมพ์ชนก แก้วใส (ม.5/2)',
+          role: 'member'
+        },
+        {
+          id: 'user-admin',
+          username: 'admin',
+          password: '1234',
+          fullName: 'ผู้ดูแลระบบ (สภานักเรียน)',
+          role: 'admin'
+        }
+      ];
 
       const SAMPLE_ZONES = [
         {
@@ -1287,6 +1808,10 @@
                 if (!db.objectStoreNames.contains('settings')) {
                   db.createObjectStore('settings', { keyPath: 'key' });
                 }
+                if (!db.objectStoreNames.contains('users')) {
+                  const userStore = db.createObjectStore('users', { keyPath: 'id' });
+                  userStore.createIndex('username', 'username', { unique: false });
+                }
               };
               req.onsuccess = () => resolve(req.result);
               req.onerror = () => reject(req.error);
@@ -1302,7 +1827,7 @@
             const raw = localStorage.getItem(FALLBACK_LS_KEY);
             if (raw) return JSON.parse(raw);
           } catch (_) {}
-          return { zones: [], inspections: [], settings: [] };
+          return { zones: [], inspections: [], settings: [], users: [] };
         },
 
         _saveFallbackData(data) {
@@ -1379,7 +1904,9 @@
       const state = {
         zones: [],
         inspections: [],
+        users: [],
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        currentUser: null,
         currentScores: {}, // { checklistId: 2 | 1 | 0 }
         pendingPhotos: []  // [{ name, dataUrl }]
       };
@@ -1430,6 +1957,10 @@
         return { label: 'ต้องปรับปรุง', cls: 'badge-danger' };
       }
 
+      function getRoleLabel(role) {
+        return role === 'admin' ? 'แอดมิน' : 'กรรมการสภานักเรียน';
+      }
+
       function showToast(message, type = '') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
@@ -1443,8 +1974,15 @@
         }, 2800);
       }
 
-      function compressImageFile(file, maxSize = 1024, quality = 0.72) {
+      function compressImageFile(file, maxSize = 1024, quality = 0.72, mimeType = 'image/jpeg') {
         return new Promise((resolve, reject) => {
+          if (file.type === 'image/svg+xml') {
+            const reader = new FileReader();
+            reader.onload = (ev) => resolve({ name: file.name, dataUrl: ev.target.result });
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+            return;
+          }
           const reader = new FileReader();
           reader.onload = (ev) => {
             const img = new Image();
@@ -1466,7 +2004,7 @@
               ctx.drawImage(img, 0, 0, width, height);
               resolve({
                 name: file.name,
-                dataUrl: canvas.toDataURL('image/jpeg', quality)
+                dataUrl: canvas.toDataURL(mimeType, quality)
               });
             };
             img.onerror = reject;
@@ -1478,13 +2016,14 @@
       }
 
       // ============================================================
-      // 5. Data Loading & Seeding
+      // 5. Data Loading, Seeding & Session Restore
       // ============================================================
       async function loadAllData() {
-        const [zones, inspections, settingsRows] = await Promise.all([
+        const [zones, inspections, settingsRows, users] = await Promise.all([
           DB.getAll('zones'),
           DB.getAll('inspections'),
-          DB.getAll('settings')
+          DB.getAll('settings'),
+          DB.getAll('users')
         ]);
 
         const savedSettings = settingsRows.find((s) => s.key === 'appSettings');
@@ -1501,8 +2040,8 @@
           state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
         }
 
-        const seededFlag = settingsRows.find((s) => s.key === 'seededSampleZones');
-        if (zones.length === 0 && !seededFlag) {
+        const seededZonesFlag = settingsRows.find((s) => s.key === 'seededSampleZones');
+        if (zones.length === 0 && !seededZonesFlag) {
           for (const z of SAMPLE_ZONES) {
             await DB.put('zones', z);
           }
@@ -1512,16 +2051,107 @@
           state.zones = zones;
         }
 
+        const seededUsersFlag = settingsRows.find((s) => s.key === 'seededSampleUsers');
+        if (users.length === 0 && !seededUsersFlag) {
+          for (const u of DEFAULT_USERS) {
+            await DB.put('users', u);
+          }
+          await DB.put('settings', { key: 'seededSampleUsers', value: true });
+          state.users = [...DEFAULT_USERS];
+        } else {
+          state.users = users;
+        }
+
         state.zones.sort((a, b) => (a.code || '').localeCompare(b.code || '', 'th'));
+        state.users.sort((a, b) => (a.role === b.role ? (a.fullName || '').localeCompare(b.fullName || '', 'th') : a.role === 'admin' ? -1 : 1));
         state.inspections = inspections.sort((a, b) => {
           const d = (b.date || '').localeCompare(a.date || '');
           return d !== 0 ? d : (b.createdAt || 0) - (a.createdAt || 0);
         });
+
+        // Restore logged-in user if still exists in DB
+        try {
+          const savedUid = localStorage.getItem(CURRENT_USER_LS_KEY);
+          state.currentUser = savedUid ? state.users.find((u) => u.id === savedUid) || null : null;
+        } catch (_) {
+          state.currentUser = null;
+        }
       }
 
       // ============================================================
       // 6. Render Functions
       // ============================================================
+      function applyThemePreset(presetKey) {
+        const theme = THEME_PRESETS[presetKey] || THEME_PRESETS.blue;
+        const root = document.documentElement;
+        root.style.setProperty('--primary', theme.primary);
+        root.style.setProperty('--primary-hover', theme.primaryHover);
+        root.style.setProperty('--primary-soft', theme.primarySoft);
+        root.style.setProperty('--topbar-bg', theme.topbar);
+      }
+
+      function renderHeaderSettings() {
+        document.getElementById('header-school-title').textContent = state.settings.schoolName || DEFAULT_SETTINGS.schoolName;
+        document.getElementById('header-council-subtitle').textContent = state.settings.councilName || DEFAULT_SETTINGS.councilName;
+        document.getElementById('print-subtitle').textContent = `${state.settings.schoolName} — ${state.settings.councilName}`;
+        document.getElementById('site-footer').textContent = state.settings.footerText || DEFAULT_SETTINGS.footerText;
+
+        const iconEl = document.getElementById('header-brand-icon');
+        const printLogo = document.getElementById('print-logo');
+        if (state.settings.logoDataUrl) {
+          iconEl.innerHTML = `<img src="${state.settings.logoDataUrl}" alt="โลโก้หน่วยงาน" />`;
+          printLogo.src = state.settings.logoDataUrl;
+          printLogo.style.display = 'block';
+        } else {
+          iconEl.textContent = '📋';
+          printLogo.style.display = 'none';
+        }
+
+        applyThemePreset(state.settings.themePreset || 'blue');
+      }
+
+      function renderAuthUI() {
+        const userArea = document.getElementById('topbar-user-area');
+        const loginTabBtn = document.getElementById('nav-tab-login');
+        const inspectRequiredBox = document.getElementById('inspect-login-required');
+        const inspectFormCard = document.getElementById('inspect-form-card');
+        const inspectorDisplay = document.getElementById('inspect-current-user-display');
+
+        if (state.currentUser) {
+          const u = state.currentUser;
+          const isAdmin = u.role === 'admin';
+          userArea.innerHTML = `
+            <span class="user-pill">👤 ${escapeHtml(u.fullName)} (${escapeHtml(getRoleLabel(u.role))})</span>
+            ${isAdmin ? '<button type="button" class="topbar-btn admin-btn" id="btn-open-admin-modal">⚙️ หน้าต่างแอดมิน</button>' : ''}
+            <button type="button" class="topbar-btn" id="btn-logout">🚪 ออกจากระบบ</button>
+          `;
+          loginTabBtn.style.display = 'none';
+          inspectRequiredBox.style.display = 'none';
+          inspectFormCard.style.display = 'block';
+          inspectorDisplay.innerHTML = `
+            <span>👤 ${escapeHtml(u.fullName)}</span>
+            <span class="badge ${isAdmin ? 'badge-warning' : 'badge-primary'}">${escapeHtml(getRoleLabel(u.role))}</span>
+          `;
+        } else {
+          userArea.innerHTML = `<span class="user-pill">🔒 ยังไม่ได้เข้าสู่ระบบ</span>`;
+          loginTabBtn.style.display = 'inline-flex';
+          inspectRequiredBox.style.display = 'block';
+          inspectFormCard.style.display = 'none';
+          inspectorDisplay.innerHTML = '<span>ยังไม่ได้เข้าสู่ระบบ</span>';
+        }
+
+        // Quick login hints for testing/first-time convenience
+        const hintsEl = document.getElementById('quick-login-hints');
+        if (hintsEl) {
+          hintsEl.innerHTML = state.users.slice(0, 4).map((u) => `
+            <button type="button" class="quick-hint-btn" data-quick-username="${escapeHtml(u.username)}" data-quick-password="${escapeHtml(u.password)}">
+              <span><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-muted);">(${escapeHtml(getRoleLabel(u.role))})</span></span>
+              <span class="badge ${u.role === 'admin' ? 'badge-warning' : 'badge-primary'}">${escapeHtml(u.username)} / ${escapeHtml(u.password)}</span>
+            </button>
+          `).join('');
+        }
+      }
+
       function updateDbStatusUI() {
         const dot = document.getElementById('db-status-dot');
         const text = document.getElementById('db-status-text');
@@ -1538,7 +2168,7 @@
           engineName.textContent = 'IndexedDB (ฐานข้อมูลในเบราว์เซอร์)';
         }
 
-        countEl.textContent = `${state.zones.length} เขตพื้นที่ / ${state.inspections.length} ประวัติการตรวจ`;
+        countEl.textContent = `${state.zones.length} เขต / ${state.inspections.length} ตรวจ / ${state.users.length} ผู้ใช้`;
 
         if (navigator.storage && navigator.storage.estimate) {
           navigator.storage.estimate().then((est) => {
@@ -1552,12 +2182,6 @@
         } else {
           document.getElementById('db-storage-estimate').textContent = 'บันทึกข้อมูลถาวรในเบราว์เซอร์';
         }
-      }
-
-      function renderHeaderSettings() {
-        document.getElementById('header-school-title').textContent = state.settings.schoolName || DEFAULT_SETTINGS.schoolName;
-        document.getElementById('header-council-subtitle').textContent = state.settings.councilName || DEFAULT_SETTINGS.councilName;
-        document.getElementById('print-subtitle').textContent = `${state.settings.schoolName} — ${state.settings.councilName}`;
       }
 
       function renderTodayProgress() {
@@ -1640,7 +2264,7 @@
         banner.style.display = 'flex';
         banner.innerHTML = `
           <div>
-            <div style="font-weight:800; font-size:0.98rem; color:#1e3a8a;">
+            <div style="font-weight:800; font-size:0.98rem; color:var(--primary);">
               [${escapeHtml(zone.code)}] ${escapeHtml(zone.name)}
             </div>
             <div class="zone-info-meta" style="margin-top:4px;">
@@ -1659,7 +2283,7 @@
 
         items.forEach((item) => {
           if (state.currentScores[item.id] === undefined) {
-            state.currentScores[item.id] = 2; // Default "เรียบร้อย" for fast positive checking
+            state.currentScores[item.id] = 2;
           }
         });
 
@@ -1771,8 +2395,150 @@
         }).join('');
       }
 
+      function renderScoreCharts() {
+        const zoneBarsEl = document.getElementById('chart-zone-bars');
+        const breakdownEl = document.getElementById('chart-breakdown-wrap');
+        const trendEl = document.getElementById('chart-trend-svg');
+
+        // 1. Zone Average Horizontal Bar Chart
+        if (state.zones.length === 0) {
+          zoneBarsEl.innerHTML = '<div class="empty-state" style="padding:20px;">ยังไม่มีข้อมูลเขตรับผิดชอบ</div>';
+        } else {
+          const zoneStats = state.zones.map((z) => {
+            const list = state.inspections.filter((i) => i.zoneId === z.id);
+            const avg = list.length ? Math.round(list.reduce((s, i) => s + (i.percent || 0), 0) / list.length) : null;
+            return { zone: z, count: list.length, avg };
+          }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+
+          zoneBarsEl.innerHTML = '<div class="bar-chart-list">' + zoneStats.map((item) => {
+            const pct = item.avg ?? 0;
+            const color = item.avg === null ? '#cbd5e1' : pct >= 80 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
+            return `
+              <div class="bar-row" title="${escapeHtml(item.zone.name)} (${item.count} ครั้ง)">
+                <div class="bar-row-head">
+                  <span style="font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    [${escapeHtml(item.zone.code)}] ${escapeHtml(item.zone.classGroup)} • ${escapeHtml(item.zone.name)}
+                  </span>
+                  <span style="font-weight:800; color:${item.avg === null ? 'var(--text-muted)' : color}; white-space:nowrap;">
+                    ${item.avg === null ? 'รอตรวจ' : `${pct}% (${item.count} ครั้ง)`}
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct}%; background:${color};"></div>
+                  <div class="bar-threshold" title="เกณฑ์ดีเยี่ยม 80%"></div>
+                </div>
+              </div>
+            `;
+          }).join('') + '</div>';
+        }
+
+        // 2. Assessment Breakdown & Daily Trend SVG Chart
+        const total = state.inspections.length;
+        if (total === 0) {
+          breakdownEl.innerHTML = '';
+          trendEl.innerHTML = '<div class="empty-state" style="padding:28px 12px;">ยังไม่มีข้อมูลการตรวจ — เมื่อบันทึกผลตรวจแล้ว กราฟแนวโน้มจะแสดงที่นี่อัตโนมัติ</div>';
+          return;
+        }
+
+        const goodCount = state.inspections.filter((i) => (i.percent || 0) >= 80).length;
+        const fairCount = state.inspections.filter((i) => (i.percent || 0) >= 50 && (i.percent || 0) < 80).length;
+        const poorCount = state.inspections.filter((i) => (i.percent || 0) < 50).length;
+
+        const goodPct = Math.round((goodCount / total) * 100);
+        const fairPct = Math.round((fairCount / total) * 100);
+        const poorPct = Math.max(0, 100 - goodPct - fairPct);
+
+        breakdownEl.innerHTML = `
+          <div class="stacked-bar" aria-label="สัดส่วนผลการประเมิน">
+            ${goodCount > 0 ? `<div style="width:${goodPct}%; background:#16a34a;" title="ดีเยี่ยม ${goodCount} ครั้ง (${goodPct}%)"></div>` : ''}
+            ${fairCount > 0 ? `<div style="width:${fairPct}%; background:#d97706;" title="พอใช้ ${fairCount} ครั้ง (${fairPct}%)"></div>` : ''}
+            ${poorCount > 0 ? `<div style="width:${poorPct}%; background:#dc2626;" title="ต้องปรับปรุง ${poorCount} ครั้ง (${poorPct}%)"></div>` : ''}
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span>ดีเยี่ยม: ${goodCount} (${goodPct}%)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>พอใช้: ${fairCount} (${fairPct}%)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>ปรับปรุง: ${poorCount} (${poorPct}%)</span>
+          </div>
+        `;
+
+        // Group by date ascending (up to last 14 active days)
+        const byDate = new Map();
+        for (const ins of state.inspections) {
+          if (!ins.date) continue;
+          if (!byDate.has(ins.date)) byDate.set(ins.date, []);
+          byDate.get(ins.date).push(ins.percent || 0);
+        }
+        const dailyPoints = Array.from(byDate.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .slice(-14)
+          .map(([date, scores]) => ({
+            date,
+            label: formatThaiDate(date).replace(/\s*\d{4}$/, ''),
+            avg: Math.round(scores.reduce((s, x) => s + x, 0) / scores.length),
+            count: scores.length
+          }));
+
+        const W = 500;
+        const H = 210;
+        const padL = 38;
+        const padR = 18;
+        const padT = 22;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const yFor = (val) => padT + plotH - (val / 100) * plotH;
+        const xFor = (idx) => dailyPoints.length === 1
+          ? padL + plotW / 2
+          : padL + (idx / (dailyPoints.length - 1)) * plotW;
+
+        const gridLines = [0, 50, 80, 100].map((v) => {
+          const y = yFor(v);
+          const dash = v === 80 ? '4 4' : '';
+          const stroke = v === 80 ? '#16a34a' : '#e2e8f0';
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${stroke}" stroke-width="${v === 80 ? 1.3 : 1}" ${dash ? `stroke-dasharray="${dash}"` : ''} />
+            <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${v}%</text>
+          `;
+        }).join('');
+
+        const coords = dailyPoints.map((p, idx) => ({ ...p, x: xFor(idx), y: yFor(p.avg) }));
+        const polylinePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+        const areaPts = coords.length > 1
+          ? `${coords[0].x.toFixed(1)},${yFor(0).toFixed(1)} ${polylinePts} ${coords[coords.length - 1].x.toFixed(1)},${yFor(0).toFixed(1)}`
+          : '';
+
+        const dotsHtml = coords.map((c, idx) => {
+          const dotColor = c.avg >= 80 ? '#16a34a' : c.avg >= 50 ? '#d97706' : '#dc2626';
+          const showLabel = coords.length <= 7 || idx % 2 === 0 || idx === coords.length - 1;
+          return `
+            <g>
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${dotColor}" stroke="#fff" stroke-width="2">
+                <title>${escapeHtml(formatThaiDate(c.date))}: เฉลี่ย ${c.avg}% (${c.count} เขต)</title>
+              </circle>
+              <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${c.avg}%</text>
+              ${showLabel ? `<text x="${c.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${escapeHtml(c.label)}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+
+        trendEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแนวโน้มคะแนนเฉลี่ยรายวัน">
+            <defs>
+              <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${gridLines}
+            ${areaPts ? `<polygon points="${areaPts}" fill="url(#trendAreaGrad)" />` : ''}
+            ${coords.length > 1 ? `<polyline points="${polylinePts}" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+            ${dotsHtml}
+          </svg>
+        `;
+      }
+
       function renderAnalyticsAndHistory() {
-        // Stats
         const totalZones = state.zones.length;
         const totalIns = state.inspections.length;
         const avgScore = totalIns
@@ -1788,7 +2554,8 @@
         document.getElementById('stat-pass-rate').textContent = `ดีเยี่ยม ${passCount} ครั้ง (${passRate}%)`;
         document.getElementById('stat-need-fix').textContent = needFixCount;
 
-        // Ranking Table
+        renderScoreCharts();
+
         const rankTbody = document.getElementById('ranking-tbody');
         if (state.zones.length === 0) {
           rankTbody.innerHTML = '<tr><td colspan="6" class="empty-state">ยังไม่มีข้อมูลเขตรับผิดชอบ</td></tr>';
@@ -1818,7 +2585,6 @@
           }).join('');
         }
 
-        // History Table with Filters
         const fDate = document.getElementById('filter-history-date').value;
         const fZone = document.getElementById('filter-history-zone').value;
         const fStatus = document.getElementById('filter-history-status').value;
@@ -1872,9 +2638,22 @@
         }).join('');
       }
 
-      function renderSettingsForm() {
+      function renderAdminModalData() {
         document.getElementById('setting-school-name').value = state.settings.schoolName || '';
         document.getElementById('setting-council-name').value = state.settings.councilName || '';
+        document.getElementById('setting-footer-text').value = state.settings.footerText || DEFAULT_SETTINGS.footerText;
+
+        const logoPreview = document.getElementById('admin-logo-preview');
+        if (state.settings.logoDataUrl) {
+          logoPreview.innerHTML = `<img src="${state.settings.logoDataUrl}" alt="ตัวอย่างโลโก้" />`;
+        } else {
+          logoPreview.textContent = '📋';
+        }
+
+        const activeTheme = state.settings.themePreset || 'blue';
+        document.querySelectorAll('#admin-theme-swatches .theme-swatch-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.theme === activeTheme);
+        });
 
         const editor = document.getElementById('settings-checklist-editor');
         const items = state.settings.checklistItems || DEFAULT_CHECKLIST;
@@ -1889,10 +2668,31 @@
             <button type="button" class="btn btn-danger btn-sm" data-remove-checklist-idx="${idx}">ลบ</button>
           </div>
         `).join('');
+
+        // Users table
+        const usersTbody = document.getElementById('admin-users-tbody');
+        usersTbody.innerHTML = state.users.map((u) => {
+          const isSelf = state.currentUser && state.currentUser.id === u.id;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u.username)}</strong>${isSelf ? ' <span class="badge badge-success">กำลังใช้งาน</span>' : ''}</td>
+              <td>${escapeHtml(u.fullName)}</td>
+              <td><span class="badge ${u.role === 'admin' ? 'badge-warning' : 'badge-primary'}">${escapeHtml(getRoleLabel(u.role))}</span></td>
+              <td><code>${escapeHtml(u.password)}</code></td>
+              <td>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-user="${escapeHtml(u.id)}">แก้ไข</button>
+                  ${!isSelf ? `<button type="button" class="btn btn-danger btn-sm" data-delete-user="${escapeHtml(u.id)}">ลบ</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
       function renderAll() {
         renderHeaderSettings();
+        renderAuthUI();
         updateDbStatusUI();
         renderTodayProgress();
         renderZoneSelectors();
@@ -1900,11 +2700,11 @@
         renderPhotoPreviews();
         renderZonesGrid();
         renderAnalyticsAndHistory();
-        renderSettingsForm();
+        renderAdminModalData();
       }
 
       // ============================================================
-      // 7. Navigation & Tab Switching
+      // 7. Navigation & Auth Actions
       // ============================================================
       function switchTab(tabName) {
         document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -1919,6 +2719,74 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
+      document.getElementById('btn-goto-login').addEventListener('click', () => switchTab('login'));
+
+      function requireLogin() {
+        if (state.currentUser) return true;
+        showToast('กรุณาเข้าสู่ระบบก่อนดำเนินการ', 'error');
+        switchTab('login');
+        return false;
+      }
+
+      document.getElementById('quick-login-hints').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-username]');
+        if (!btn) return;
+        document.getElementById('login-username').value = btn.dataset.quickUsername;
+        document.getElementById('login-password').value = btn.dataset.quickPassword;
+      });
+
+      document.getElementById('user-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const found = state.users.find((u) => u.username === username && u.password === password);
+        if (!found) {
+          showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+          return;
+        }
+        state.currentUser = found;
+        try {
+          localStorage.setItem(CURRENT_USER_LS_KEY, found.id);
+        } catch (_) {}
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        renderAll();
+        switchTab('inspect');
+        showToast(`ยินดีต้อนรับ ${found.fullName}`, 'success');
+      });
+
+      const adminModal = document.getElementById('admin-modal');
+      function openAdminModal() {
+        if (!state.currentUser || state.currentUser.role !== 'admin') return;
+        renderAdminModalData();
+        adminModal.classList.add('open');
+      }
+      function closeAdminModal() {
+        adminModal.classList.remove('open');
+      }
+
+      document.getElementById('btn-close-admin-modal').addEventListener('click', closeAdminModal);
+      adminModal.addEventListener('click', (e) => {
+        if (e.target === adminModal) closeAdminModal();
+      });
+
+      document.getElementById('topbar-user-area').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-open-admin-modal')) {
+          openAdminModal();
+          return;
+        }
+        if (e.target.closest('#btn-logout')) {
+          state.currentUser = null;
+          try {
+            localStorage.removeItem(CURRENT_USER_LS_KEY);
+          } catch (_) {}
+          closeAdminModal();
+          renderAll();
+          switchTab('login');
+          showToast('ออกจากระบบเรียบร้อยแล้ว');
+        }
+      });
+
       // ============================================================
       // 8. Inspection Form Handlers
       // ============================================================
@@ -1928,7 +2796,6 @@
         document.getElementById('btn-submit-inspection').textContent = '💾 บันทึกผลการตรวจลงฐานข้อมูล';
         document.getElementById('inspect-date').value = getTodayISO();
         document.getElementById('inspect-shift').selectedIndex = 0;
-        document.getElementById('inspect-inspector').value = state.settings.lastInspector || '';
         document.getElementById('inspect-zone-select').value = '';
         document.getElementById('inspect-student-present').selectedIndex = 0;
         document.getElementById('inspect-notes').value = '';
@@ -1941,12 +2808,12 @@
       }
 
       document.getElementById('btn-reset-inspect-form').addEventListener('click', resetInspectionForm);
-
       document.getElementById('inspect-zone-select').addEventListener('change', renderSelectedZoneBanner);
 
       document.getElementById('today-zones-grid').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-quick-zone]');
         if (!chip) return;
+        if (!requireLogin()) return;
         const zoneId = chip.dataset.quickZone;
         document.getElementById('inspect-zone-select').value = zoneId;
         renderSelectedZoneBanner();
@@ -1992,6 +2859,8 @@
 
       document.getElementById('inspection-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!requireLogin()) return;
+
         const zoneId = document.getElementById('inspect-zone-select').value;
         const zone = state.zones.find((z) => z.id === zoneId);
         if (!zone) {
@@ -1999,7 +2868,7 @@
           return;
         }
 
-        const inspector = document.getElementById('inspect-inspector').value.trim();
+        const inspector = state.currentUser.fullName;
         const date = document.getElementById('inspect-date').value;
         const shift = document.getElementById('inspect-shift').value;
         const studentPresent = document.getElementById('inspect-student-present').value;
@@ -2022,6 +2891,8 @@
           date,
           shift,
           inspector,
+          inspectorUserId: state.currentUser.id,
+          inspectorRole: state.currentUser.role,
           zoneId: zone.id,
           zoneCode: zone.code,
           zoneName: zone.name,
@@ -2038,15 +2909,10 @@
         };
 
         await DB.put('inspections', record);
-
-        // Remember last inspector name
-        state.settings.lastInspector = inspector;
-        await DB.put('settings', state.settings);
-
         await loadAllData();
         resetInspectionForm();
         renderAll();
-        showToast(editingId ? 'อัปเดตผลการตรวจเรียบร้อยแล้ว' : `บันทึกผลการตรวจเขต ${zone.code} ลงฐานข้อมูลแล้ว`, 'success');
+        showToast(editingId ? 'อัปเดตผลการตรวจเรียบร้อยแล้ว' : `บันทึกผลการตรวจเขต ${zone.code} โดย ${inspector} แล้ว`, 'success');
       });
 
       // ============================================================
@@ -2055,6 +2921,7 @@
       const zoneModal = document.getElementById('zone-modal');
 
       function openZoneModal(zone = null) {
+        if (!requireLogin()) return;
         document.getElementById('zone-modal-title').textContent = zone ? 'แก้ไขข้อมูลเขตรับผิดชอบ' : 'เพิ่มเขตรับผิดชอบนักเรียน';
         document.getElementById('zone-id').value = zone ? zone.id : '';
         document.getElementById('zone-code').value = zone ? zone.code : '';
@@ -2081,6 +2948,7 @@
 
       document.getElementById('zone-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!requireLogin()) return;
         const id = document.getElementById('zone-id').value || uid('zone');
         const zone = {
           id,
@@ -2106,6 +2974,7 @@
       document.getElementById('zones-grid').addEventListener('click', async (e) => {
         const inspectBtn = e.target.closest('[data-inspect-zone]');
         if (inspectBtn) {
+          if (!requireLogin()) return;
           const zId = inspectBtn.dataset.inspectZone;
           switchTab('inspect');
           document.getElementById('inspect-zone-select').value = zId;
@@ -2123,6 +2992,7 @@
 
         const delBtn = e.target.closest('[data-delete-zone]');
         if (delBtn) {
+          if (!requireLogin()) return;
           const zId = delBtn.dataset.deleteZone;
           const z = state.zones.find((item) => item.id === zId);
           if (!z) return;
@@ -2194,7 +3064,7 @@
             <div style="background:var(--surface-soft); padding:10px 12px; border-radius:10px; font-size:0.9rem; margin-bottom:12px;">
               <div>🎓 <strong>ผู้รับผิดชอบเขต:</strong> ${escapeHtml(ins.classGroup)}</div>
               <div>👥 <strong>การมาปฏิบัติหน้าที่:</strong> ${escapeHtml(ins.studentPresent)}</div>
-              <div>🛡️ <strong>กรรมการสภาผู้ตรวจ:</strong> ${escapeHtml(ins.inspector)}</div>
+              <div>🛡️ <strong>ผู้ตรวจเวร:</strong> ${escapeHtml(ins.inspector)}</div>
               <div>📝 <strong>หมายเหตุ:</strong> ${ins.notes ? escapeHtml(ins.notes) : '-'}</div>
             </div>
             <div><strong>รายละเอียดคะแนนรายข้อ:</strong></div>
@@ -2207,6 +3077,7 @@
 
         const editBtn = e.target.closest('[data-edit-ins]');
         if (editBtn) {
+          if (!requireLogin()) return;
           const ins = state.inspections.find((x) => x.id === editBtn.dataset.editIns);
           if (!ins) return;
           switchTab('inspect');
@@ -2215,7 +3086,6 @@
           document.getElementById('btn-submit-inspection').textContent = '💾 อัปเดตบันทึกการตรวจ';
           document.getElementById('inspect-date').value = ins.date;
           document.getElementById('inspect-shift').value = ins.shift;
-          document.getElementById('inspect-inspector').value = ins.inspector;
           document.getElementById('inspect-zone-select').value = ins.zoneId;
           document.getElementById('inspect-student-present').value = ins.studentPresent || 'มาครบทุกคน';
           document.getElementById('inspect-notes').value = ins.notes || '';
@@ -2233,6 +3103,7 @@
 
         const delBtn = e.target.closest('[data-delete-ins]');
         if (delBtn) {
+          if (!requireLogin()) return;
           const id = delBtn.dataset.deleteIns;
           if (!confirm('ต้องการลบบันทึกการตรวจรายการนี้ใช่หรือไม่?')) return;
           await DB.delete('inspections', id);
@@ -2247,7 +3118,7 @@
           showToast('ยังไม่มีข้อมูลประวัติการตรวจสำหรับส่งออก', 'error');
           return;
         }
-        const headers = ['วันที่', 'รอบเวร', 'รหัสเขต', 'ชื่อเขตพื้นที่', 'ผู้รับผิดชอบ', 'การมาปฏิบัติหน้าที่', 'ผู้ตรวจ(สภานักเรียน)', 'คะแนนที่ได้', 'คะแนนเต็ม', 'ร้อยละ', 'สถานะ', 'หมายเหตุ'];
+        const headers = ['วันที่', 'รอบเวร', 'รหัสเขต', 'ชื่อเขตพื้นที่', 'ผู้รับผิดชอบ', 'การมาปฏิบัติหน้าที่', 'ผู้ตรวจเวร', 'คะแนนที่ได้', 'คะแนนเต็ม', 'ร้อยละ', 'สถานะ', 'หมายเหตุ'];
         const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const rows = state.inspections.map((ins) => [
           ins.date,
@@ -2280,8 +3151,41 @@
       });
 
       // ============================================================
-      // 11. Settings & Database Backup/Restore Handlers
+      // 11. Admin Modal & Database Backup/Restore Handlers
       // ============================================================
+      document.getElementById('admin-logo-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const result = await compressImageFile(file, 256, 0.9, 'image/png');
+          state.settings.logoDataUrl = result.dataUrl;
+          await DB.put('settings', state.settings);
+          renderAll();
+          showToast('อัปโหลดและบันทึกโลโก้เรียบร้อยแล้ว', 'success');
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์รูปโลโก้ได้', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btn-remove-logo').addEventListener('click', async () => {
+        if (!state.settings.logoDataUrl) return;
+        state.settings.logoDataUrl = '';
+        await DB.put('settings', state.settings);
+        renderAll();
+        showToast('ลบโลโก้และกลับไปใช้ไอคอนเริ่มต้นแล้ว');
+      });
+
+      document.getElementById('admin-theme-swatches').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        state.settings.themePreset = btn.dataset.theme;
+        await DB.put('settings', state.settings);
+        renderAll();
+        showToast('เปลี่ยนสีธีมเรียบร้อยแล้ว', 'success');
+      });
+
       function readChecklistEditorFromDOM() {
         const rows = document.querySelectorAll('#settings-checklist-editor [data-setting-item-idx]');
         const items = [];
@@ -2303,7 +3207,13 @@
       document.getElementById('btn-add-checklist-item').addEventListener('click', () => {
         state.settings.checklistItems = readChecklistEditorFromDOM();
         state.settings.checklistItems.push({ id: uid('chk'), title: '', desc: '' });
-        renderSettingsForm();
+        renderAdminModalData();
+      });
+
+      document.getElementById('btn-reset-default-checklist').addEventListener('click', () => {
+        if (!confirm('ต้องการคืนค่าหัวข้อการตรวจเป็น 5 หัวข้อมาตรฐานใช่หรือไม่?')) return;
+        state.settings.checklistItems = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        renderAdminModalData();
       });
 
       document.getElementById('settings-checklist-editor').addEventListener('click', (e) => {
@@ -2316,7 +3226,7 @@
         }
         const idx = Number(btn.dataset.removeChecklistIdx);
         state.settings.checklistItems = current.filter((_, i) => i !== idx);
-        renderSettingsForm();
+        renderAdminModalData();
       });
 
       document.getElementById('settings-form').addEventListener('submit', async (e) => {
@@ -2328,19 +3238,96 @@
         }
         state.settings.schoolName = document.getElementById('setting-school-name').value.trim() || DEFAULT_SETTINGS.schoolName;
         state.settings.councilName = document.getElementById('setting-council-name').value.trim() || DEFAULT_SETTINGS.councilName;
+        state.settings.footerText = document.getElementById('setting-footer-text').value.trim() || DEFAULT_SETTINGS.footerText;
         state.settings.checklistItems = items;
         await DB.put('settings', state.settings);
         renderAll();
-        showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success');
+        showToast('บันทึกการตั้งค่าหน้าเว็บเรียบร้อยแล้ว', 'success');
       });
 
+      // Admin User Management
+      function resetAdminUserForm() {
+        document.getElementById('admin-user-id').value = '';
+        document.getElementById('admin-user-username').value = '';
+        document.getElementById('admin-user-password').value = '';
+        document.getElementById('admin-user-fullname').value = '';
+        document.getElementById('admin-user-role').value = 'member';
+        document.getElementById('btn-save-admin-user').textContent = '➕ เพิ่มบัญชีผู้ใช้';
+        document.getElementById('btn-reset-admin-user-form').style.display = 'none';
+      }
+
+      document.getElementById('btn-reset-admin-user-form').addEventListener('click', resetAdminUserForm);
+
+      document.getElementById('admin-user-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('admin-user-id').value;
+        const username = document.getElementById('admin-user-username').value.trim();
+        const password = document.getElementById('admin-user-password').value.trim();
+        const fullName = document.getElementById('admin-user-fullname').value.trim();
+        const role = document.getElementById('admin-user-role').value;
+
+        const duplicate = state.users.find((u) => u.username === username && u.id !== editId);
+        if (duplicate) {
+          showToast(`ชื่อผู้ใช้ "${username}" มีอยู่ในระบบแล้ว`, 'error');
+          return;
+        }
+
+        const userObj = {
+          id: editId || uid('user'),
+          username,
+          password,
+          fullName,
+          role
+        };
+
+        await DB.put('users', userObj);
+        await loadAllData();
+        resetAdminUserForm();
+        renderAll();
+        showToast(editId ? 'อัปเดตบัญชีผู้ใช้แล้ว' : 'เพิ่มบัญชีผู้ใช้ใหม่แล้ว', 'success');
+      });
+
+      document.getElementById('admin-users-tbody').addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit-user]');
+        if (editBtn) {
+          const u = state.users.find((x) => x.id === editBtn.dataset.editUser);
+          if (!u) return;
+          document.getElementById('admin-user-id').value = u.id;
+          document.getElementById('admin-user-username').value = u.username;
+          document.getElementById('admin-user-password').value = u.password;
+          document.getElementById('admin-user-fullname').value = u.fullName;
+          document.getElementById('admin-user-role').value = u.role;
+          document.getElementById('btn-save-admin-user').textContent = '💾 บันทึกการแก้ไขผู้ใช้';
+          document.getElementById('btn-reset-admin-user-form').style.display = 'inline-flex';
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-user]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteUser;
+          if (state.currentUser && state.currentUser.id === id) {
+            showToast('ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้', 'error');
+            return;
+          }
+          const u = state.users.find((x) => x.id === id);
+          if (!u) return;
+          if (!confirm(`ต้องการลบบัญชีผู้ใช้ "${u.fullName}" (${u.username}) ใช่หรือไม่?`)) return;
+          await DB.delete('users', id);
+          await loadAllData();
+          renderAll();
+          showToast('ลบบัญชีผู้ใช้แล้ว');
+        }
+      });
+
+      // Backup & Restore
       document.getElementById('btn-export-json').addEventListener('click', async () => {
         const backup = {
           app: 'StudentCouncilAreaDB',
           exportedAt: new Date().toISOString(),
           settings: state.settings,
           zones: state.zones,
-          inspections: state.inspections
+          inspections: state.inspections,
+          users: state.users
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2367,12 +3354,21 @@
           if (replaceAll) {
             await DB.clearStore('zones');
             await DB.clearStore('inspections');
+            if (Array.isArray(data.users) && data.users.length) {
+              await DB.clearStore('users');
+            }
           }
           for (const z of data.zones) {
             if (z && z.id) await DB.put('zones', z);
           }
           for (const ins of data.inspections) {
             if (ins && ins.id) await DB.put('inspections', ins);
+          }
+          if (Array.isArray(data.users)) {
+            for (const u of data.users) {
+              if (u && u.id) await DB.put('users', u);
+            }
+            await DB.put('settings', { key: 'seededSampleUsers', value: true });
           }
           if (data.settings && data.settings.key === 'appSettings') {
             await DB.put('settings', data.settings);
@@ -2414,6 +3410,7 @@
         await loadAllData();
         resetInspectionForm();
         renderAll();
+        switchTab(state.currentUser ? 'inspect' : 'login');
       }
 
       bootstrap();
